@@ -81,6 +81,15 @@ export const PLAN_FLAGS: Record<PlanKey, {
 
 export const GRACE_DAYS = 7; // paid-through expiry + grace before lockdown
 
+// launch promo: every new plan gets FREE_PERIOD_MONTHS of free access, the
+// first invoice is raised automatically when the free period ends
+export const FREE_PERIOD_MONTHS = 6;
+export const freePeriodEnd = (from = new Date()) => {
+  const d = new Date(from);
+  d.setMonth(d.getMonth() + FREE_PERIOD_MONTHS);
+  return d;
+};
+
 export const ORG_TYPES = [
   "University",
   "Hospital / Clinical",

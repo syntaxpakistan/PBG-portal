@@ -7,7 +7,7 @@ import {
   FlaskConical, GraduationCap, Handshake, Landmark, Lock, MessagesSquare, Rocket, Sprout,
   PackageCheck, Search, ShieldCheck, Stethoscope, TestTubes, Timer, Users, Workflow,
 } from "lucide-react";
-import { PLANS, type PlanKey } from "@/lib/plans";
+import { PLANS, FREE_PERIOD_MONTHS, type PlanKey } from "@/lib/plans";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
 import { BgVideo } from "@/components/bg-video";
@@ -335,10 +335,6 @@ export function Landing({ pricing }: { pricing: Record<PlanKey, { price: number;
             <div className="mx-auto max-w-2xl text-center">
               <p className="eyebrow justify-center">Pricing</p>
               <h2 className="h-section mt-4">Simple plans <em className="grad-text">free to buy, fair to sell.</em></h2>
-              <p className="mt-5 text-[15px] leading-relaxed text-body">
-                Customers always join free. Laboratories and suppliers choose a 1, 3 or 5 year term,
-                billed once per term in PKR after the Gateway team verifies your organization. No card needed to sign up.
-              </p>
             </div>
           </Reveal>
           <div id="pricing" className="scroll-mt-24">
@@ -401,8 +397,10 @@ export function Landing({ pricing }: { pricing: Record<PlanKey, { price: number;
                         )}
                       </p>
                       <p className="mt-1">
-                        <span className="font-display text-[24px] font-semibold tracking-tight text-ink">PKR {t.final.toLocaleString()}</span>
-                        <span className="text-[12px] text-muted"> / {"duration" in t && t.duration ? t.duration : "term"}</span>
+                        <span className="font-display text-[24px] font-semibold tracking-tight text-(--st-green-fg)">{FREE_PERIOD_MONTHS} months free</span>
+                      </p>
+                      <p className="mt-0.5 text-[12px] text-muted">
+                        then PKR {t.final.toLocaleString()} / {"duration" in t && t.duration ? t.duration : "term"}
                       </p>
                     </div>
                     <ul className="mt-5 flex-1 space-y-2 border-t border-line pt-5">

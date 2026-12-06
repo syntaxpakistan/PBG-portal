@@ -106,7 +106,9 @@ export default async function SubscriptionsPage({ searchParams }: { searchParams
                   </td>
                   <td className="px-5 py-3 text-body">PKR {s.pricePkr.toLocaleString()}<div className="text-[10.5px] text-muted">{planTermLabel(s.plan)} term</div></td>
                   <td className="px-5 py-3 text-muted">
-                    {s.expiresAt ? `until ${s.expiresAt.toLocaleDateString()}` : "—"}
+                    {s.freeUntil && s.freeUntil > new Date()
+                      ? <span className="text-(--st-green-fg)">free until {s.freeUntil.toLocaleDateString()}</span>
+                      : s.expiresAt ? `until ${s.expiresAt.toLocaleDateString()}` : "—"}
                     {s.renewRequestedAt && <div className="mt-0.5 text-[10.5px] font-medium text-(--st-blue-fg)">renewal requested</div>}
                   </td>
                   <td className="px-5 py-3"><StatusBadge status={s.status} /></td>

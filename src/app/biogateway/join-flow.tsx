@@ -2,7 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { FlaskConical, Package, Users, ArrowLeft, Check, BadgeCheck, TriangleAlert } from "lucide-react";
 import { joinAction } from "@/lib/actions/auth-forms";
-import { PLANS, SUPPLIER_FEATURES, planTermLabel, ORG_TYPES, type PlanKey } from "@/lib/plans";
+import { PLANS, SUPPLIER_FEATURES, planTermLabel, ORG_TYPES, FREE_PERIOD_MONTHS, type PlanKey } from "@/lib/plans";
 import type { PlanPricing } from "@/lib/settings";
 
 const ROLES = [
@@ -63,6 +63,7 @@ export function JoinFlow({
                   <BadgeCheck className="size-4 shrink-0 text-yellow" />
                   <span>
                     {PLANS[k].label}, PKR {pricing[k].final.toLocaleString()} / {planTermLabel(k)} · {PLANS[k].tagline}
+                    <span className="ml-1.5 rounded-full bg-(--st-green-bg) px-1.5 py-0.5 text-[10px] font-bold text-(--st-green-fg)">{FREE_PERIOD_MONTHS} months free</span>
                     {pricing[k].discount > 0 && (
                       <span className="ml-1.5 rounded-full bg-yellow/15 px-1.5 py-0.5 text-[10px] font-bold text-yellow">-{pricing[k].discount}%</span>
                     )}
@@ -114,7 +115,7 @@ export function JoinFlow({
                 <ArrowLeft className="size-3.5" /> Back to roles
               </Link>
               <h2 className="font-display text-[26px] font-medium tracking-tight text-ink">Choose your plan</h2>
-              <p className="mt-2 text-[13.5px] text-body">Billed once per term after the Gateway team approves your organization, invoiced offline, no card needed now.</p>
+              <p className="mt-2 text-[13.5px] text-body">Every plan starts with {FREE_PERIOD_MONTHS} months free, then billed once per term offline after the Gateway team approves your organization, no card needed now.</p>
               <div className="mt-7 space-y-3">
                 {(Object.keys(PLANS) as PlanKey[]).map((k) => {
                   const p = PLANS[k];
@@ -122,10 +123,13 @@ export function JoinFlow({
                     <Link key={k} href={`/biogateway?role=${role}&plan=${k}`} className="card card-hover group block w-full p-5 text-left">
                       <div className="flex items-baseline justify-between gap-2">
                         <span className="text-[15px] font-semibold text-ink">{p.label}</span>
-                        <span className="flex flex-wrap items-baseline justify-end gap-x-2 gap-y-0.5 text-right font-display text-[19px] font-medium text-ink">
-                          {pricing[k].discount > 0 && <span className="text-[12px] font-normal text-muted line-through">PKR {pricing[k].price.toLocaleString()}</span>}
-                          <span>PKR {pricing[k].final.toLocaleString()}<span className="text-[11px] font-normal text-muted"> / {planTermLabel(k)}</span></span>
-                          {pricing[k].discount > 0 && <span className="rounded-full bg-(--st-green-bg) px-1.5 py-0.5 text-[10px] font-bold text-(--st-green-fg)">-{pricing[k].discount}%</span>}
+                        <span className="flex flex-wrap items-baseline justify-end gap-x-2 gap-y-0.5 text-right">
+                          <span className="rounded-full bg-(--st-green-bg) px-2 py-0.5 text-[10.5px] font-bold text-(--st-green-fg)">{FREE_PERIOD_MONTHS} months free</span>
+                          <span className="font-display text-[19px] font-medium text-ink">
+                            {pricing[k].discount > 0 && <span className="text-[12px] font-normal text-muted line-through">PKR {pricing[k].price.toLocaleString()}</span>}
+                            <span className="ml-1.5">PKR {pricing[k].final.toLocaleString()}<span className="text-[11px] font-normal text-muted"> / {planTermLabel(k)}</span></span>
+                            {pricing[k].discount > 0 && <span className="ml-1.5 rounded-full bg-(--st-green-bg) px-1.5 py-0.5 text-[10px] font-bold text-(--st-green-fg)">-{pricing[k].discount}%</span>}
+                          </span>
                         </span>
                       </div>
                       <p className="mt-0.5 text-[12px] text-muted">{p.tagline}</p>

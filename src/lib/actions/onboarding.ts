@@ -2,9 +2,8 @@
 
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/session";
-import { PLANS, planTermLabel, type PlanKey } from "@/lib/plans";
-import { issueInvoice } from "@/lib/actions/billing";
-import { discountNote, getInvoiceDueDays, getPlanPricing } from "@/lib/settings";
+import { PLANS, freePeriodEnd, FREE_PERIOD_MONTHS, type PlanKey } from "@/lib/plans";
+import { getPlanPricing } from "@/lib/settings";
 import type { Plan } from "@prisma/client";
 import { normalizeUrl } from "@/lib/utils";
 import { notifyAllAdmins } from "@/lib/notify";
@@ -42,9 +41,7 @@ export async function createOrgProfile(input: {
     before the fresh session cookie is visible to getSession() */
 export async function createOrgProfileFor(input: Parameters<typeof createOrgProfile>[0]) {
   const planKey = (input.plan && input.plan in PLANS ? input.plan : "BASIC") as PlanKey;
-  const pricing = await getPlanPricing(planKey);
-  const planPrice = pricing.final;
-  const dueIn = (await getInvoiceDueDays()) * 864e5;
+  const planPrice = (await getPlanPricing(planKey)).final;
 
   if (input.role === "PROVIDER") {
     await prisma.providerProfile.create({
@@ -64,21 +61,17 @@ export async function createOrgProfileFor(input: Parameters<typeof createOrgProf
         bio: input.bio,
       },
     });
-    const sub = await prisma.subscription.create({
-      data: { userId: input.userId, plan: planKey as Plan, pricePkr: planPrice },
-    });
-    await issueInvoice({
-      billedUserId: input.userId,
-      issuerType: "PLATFORM",
-      subscriptionId: sub.id,
-      currency: "PKR",
-      dueAt: new Date(Date.now() + dueIn),
-      note: `${PLANS[planKey].label} plan, first billing cycle`,
-      items: [{ description: `Gateway ${PLANS[planKey].label} subscription, ${planTermLabel(planKey)} term${discountNote(pricing)}`, unitPrice: planPrice }],
+    // launch promo: free access for FREE_PERIOD_MONTHS, first invoice auto-issues at period end
+    const freeEnd = freePeriodEnd();
+    await prisma.subscription.create({
+      data: {
+        userId: input.userId, plan: planKey as Plan, pricePkr: planPrice,
+        status: "ACTIVE", startedAt: new Date(), expiresAt: freeEnd, freeUntil: freeEnd,
+      },
     });
     await notifyAllAdmins(
       "New laboratory registration, approval needed",
-      `${input.orgName} signed up for the ${PLANS[planKey].label} plan and is waiting in the verification queue.`,
+      `${input.orgName} signed up for the ${PLANS[planKey].label} plan (${FREE_PERIOD_MONTHS} months free) and is waiting in the verification queue.`,
       "/admin/verification"
     );
   } else if (input.role === "SUPPLIER") {
@@ -95,21 +88,17 @@ export async function createOrgProfileFor(input: Parameters<typeof createOrgProf
         bio: input.bio,
       },
     });
-    const sub = await prisma.subscription.create({
-      data: { userId: input.userId, plan: planKey as Plan, pricePkr: planPrice },
-    });
-    await issueInvoice({
-      billedUserId: input.userId,
-      issuerType: "PLATFORM",
-      subscriptionId: sub.id,
-      currency: "PKR",
-      dueAt: new Date(Date.now() + dueIn),
-      note: `${PLANS[planKey].label} plan, first billing cycle`,
-      items: [{ description: `Gateway ${PLANS[planKey].label} subscription, ${planTermLabel(planKey)} term${discountNote(pricing)}`, unitPrice: planPrice }],
+    // launch promo: free access for FREE_PERIOD_MONTHS, first invoice auto-issues at period end
+    const freeEnd = freePeriodEnd();
+    await prisma.subscription.create({
+      data: {
+        userId: input.userId, plan: planKey as Plan, pricePkr: planPrice,
+        status: "ACTIVE", startedAt: new Date(), expiresAt: freeEnd, freeUntil: freeEnd,
+      },
     });
     await notifyAllAdmins(
       "New supplier registration, approval needed",
-      `${input.orgName} signed up for the ${PLANS[planKey].label} plan and is waiting in the verification queue.`,
+      `${input.orgName} signed up for the ${PLANS[planKey].label} plan (${FREE_PERIOD_MONTHS} months free) and is waiting in the verification queue.`,
       "/admin/verification"
     );
   } else if (input.role === "CUSTOMER") {
