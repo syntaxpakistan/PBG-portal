@@ -55,6 +55,8 @@ model User {
   notifications    Notification[]
   billedInvoices   Invoice[]        @relation("InvoiceBillTo")
   pushSubscriptions PushSubscription[]
+  expenses         ExpenseEntry[]   @relation("ExpenseCreator")
+  expenseEdits     ExpenseEntry[]   @relation("ExpenseEditor")
 }
 
 // in-app notification feed (emails are a copy, not the only channel)
@@ -719,6 +721,8 @@ model Subscription {
   status           SubscriptionStatus @default(PENDING_PAYMENT)
   startedAt        DateTime?
   expiresAt        DateTime?
+  freeUntil        DateTime? // launch promo: free access until this date, first invoice auto-issues after
+  promoBilledAt    DateTime? // set once the post-free-period invoice has been raised
   renewRequestedAt DateTime?
   requestedPlan    String?
   planChangeRequestedAt DateTime?
@@ -926,4 +930,42 @@ model Lead {
 
   @@index([type, handled])
   @@index([createdAt])
+}
+
+// ---------- internal expenses (admin-only register) ----------
+
+model ExpenseEntry {
+  id           String        @id @default(cuid())
+  entryNo      String        @unique // EXP-2026-0001
+  date         DateTime
+  category     String
+  payee        String
+  description  String
+  amount       Float
+  currency     String        @default("PKR")
+  method       String? // BANK_TRANSFER, JAZZCASH, EASYPAISA, CARD, CASH, OTHER
+  reference    String? // invoice / receipt / transaction no
+  notes        String?
+  createdBy    User          @relation("ExpenseCreator", fields: [createdById], references: [id])
+  createdById  String
+  lastEditor   User?         @relation("ExpenseEditor", fields: [lastEditorId], references: [id])
+  lastEditorId String?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  files        ExpenseFile[]
+
+  @@index([date])
+  @@index([category])
+}
+
+model ExpenseFile {
+  id         String       @id @default(cuid())
+  entry      ExpenseEntry @relation(fields: [entryId], references: [id], onDelete: Cascade)
+  entryId    String
+  storageKey String
+  filename   String
+  sizeBytes  Int
+  createdAt  DateTime     @default(now())
+
+  @@index([entryId])
 }

@@ -31,6 +31,22 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ kin
     });
     csv = ["ref,title,customer,organism,samples,category,quotes,status,project,date"].join(",") + "\n" +
       rows.map((r) => [r.refNo, r.title, r.customer.name, r.organism, r.sampleCount, r.serviceCategory, r._count.quotes, r.status, r.project?.refNo ?? "", r.createdAt.toISOString()].map(esc).join(",")).join("\n");
+  } else if (kind === "expenses") {
+    const rows = await prisma.expenseEntry.findMany({
+      include: {
+        files: { select: { filename: true } },
+        createdBy: { select: { name: true, email: true } },
+        lastEditor: { select: { name: true } },
+      },
+      orderBy: [{ date: "desc" }, { createdAt: "desc" }],
+    });
+    csv = ["entry_no,date,category,payee,description,amount_pkr,currency,method,reference,notes,evidence_files,created_by,created_at,updated_at,last_edited_by"].join(",") + "\n" +
+      rows.map((e) => [
+        e.entryNo, e.date.toISOString().slice(0, 10), e.category, e.payee, e.description,
+        e.amount, e.currency, e.method, e.reference, e.notes,
+        e.files.map((f) => f.filename).join("; "),
+        `${e.createdBy.name} <${e.createdBy.email}>`, e.createdAt.toISOString(), e.updatedAt.toISOString(), e.lastEditor?.name ?? "",
+      ].map(esc).join(",")).join("\n");
   } else {
     return NextResponse.json({ error: "Unknown export" }, { status: 404 });
   }

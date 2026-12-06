@@ -1,6 +1,6 @@
 export const instant = false
 
-import { LayoutDashboard, BadgeCheck, Users, Receipt, Flag, ScrollText, Store, Settings, CreditCard, FileText, FolderKanban, ShieldCheck, Landmark, Inbox, BarChart3, KeyRound } from "lucide-react";
+import { LayoutDashboard, BadgeCheck, Users, Receipt, Flag, ScrollText, Store, Settings, CreditCard, FileText, FolderKanban, ShieldCheck, Landmark, Inbox, BarChart3, KeyRound, Wallet } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { PortalShell } from "@/components/portal/shell";
 import { requireRole } from "@/lib/session";
@@ -25,6 +25,7 @@ const items = [
 const gearItems = [
   { href: "/admin/settings", label: "Settings", icon: <Settings className="size-4" /> },
   { href: "/admin/security", label: "Security", icon: <KeyRound className="size-4" /> },
+  { href: "/admin/expenses", label: "Expenses", icon: <Wallet className="size-4" /> },
 ];
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
