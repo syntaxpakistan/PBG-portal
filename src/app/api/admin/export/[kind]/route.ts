@@ -40,10 +40,10 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ kin
       },
       orderBy: [{ date: "desc" }, { createdAt: "desc" }],
     });
-    csv = ["entry_no,date,category,payee,description,amount_pkr,currency,method,reference,notes,evidence_files,created_by,created_at,updated_at,last_edited_by"].join(",") + "\n" +
+    csv = ["entry_no,date,category,payee,description,amount_pkr,status,currency,method,reference,notes,evidence_files,created_by,created_at,updated_at,last_edited_by"].join(",") + "\n" +
       rows.map((e) => [
         e.entryNo, e.date.toISOString().slice(0, 10), e.category, e.payee, e.description,
-        e.amount, e.currency, e.method, e.reference, e.notes,
+        e.amount, e.status, e.currency, e.method, e.reference, e.notes,
         e.files.map((f) => f.filename).join("; "),
         `${e.createdBy.name} <${e.createdBy.email}>`, e.createdAt.toISOString(), e.updatedAt.toISOString(), e.lastEditor?.name ?? "",
       ].map(esc).join(",")).join("\n");

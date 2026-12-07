@@ -23,6 +23,7 @@ export default async function ExpensesPage() {
   const now = new Date();
   const monthStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
   const total = entries.reduce((n, e) => n + e.amount, 0);
+  const dueTotal = entries.filter((e) => e.status === "DUE").reduce((n, e) => n + e.amount, 0);
   const thisMonth = entries.filter((e) => e.date >= monthStart).reduce((n, e) => n + e.amount, 0);
   const fileCount = entries.reduce((n, e) => n + e.files.length, 0);
 
@@ -34,6 +35,7 @@ export default async function ExpensesPage() {
     payee: e.payee,
     description: e.description,
     amount: e.amount,
+    status: e.status,
     method: e.method,
     reference: e.reference,
     notes: e.notes,
@@ -53,8 +55,8 @@ export default async function ExpensesPage() {
       />
       <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard label="Total recorded" value={money(total)} sub={`${entries.length} entries`} />
+        <StatCard label="Outstanding (due)" value={money(dueTotal)} sub="unpaid expenses" />
         <StatCard label="This month" value={money(thisMonth)} sub={now.toLocaleString("en-GB", { month: "long", year: "numeric" })} />
-        <StatCard label="Entries" value={entries.length} sub="latest 300 shown" />
         <StatCard label="Evidence files" value={fileCount} sub="receipts & invoices" />
       </div>
 

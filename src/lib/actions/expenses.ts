@@ -7,6 +7,7 @@ import { saveUpload } from "@/lib/files";
 import { nextRef } from "@/lib/refs";
 
 const METHODS = ["BANK_TRANSFER", "JAZZCASH", "EASYPAISA", "CARD", "CASH", "OTHER"];
+const STATUSES = ["PAID", "DUE", "CANCELLED"];
 
 async function requireAdmin() {
   const session = await getSession();
@@ -31,7 +32,10 @@ function parseForm(formData: FormData) {
   if (!payee) throw new Error("Payee / vendor is required");
   if (!description) throw new Error("Description is required");
   if (method && !METHODS.includes(method)) throw new Error("Invalid payment method");
+  const status = String(formData.get("status") || "DUE").trim().toUpperCase();
+  if (!STATUSES.includes(status)) throw new Error("Invalid status");
   return {
+    status: status as "PAID" | "DUE" | "CANCELLED",
     date: new Date(`${dateStr}T00:00:00.000Z`),
     category,
     payee,
@@ -82,6 +86,18 @@ export async function updateExpense(id: string, formData: FormData) {
     data: { ...data, lastEditorId: session.user.id, files: files.length ? { create: files } : undefined },
   });
   await audit(session.user.id, "EXPENSE_UPDATED", id, `${entry.entryNo} · ${data.payee} · PKR ${data.amount}`);
+  revalidatePath("/admin/expenses");
+}
+
+export async function setExpenseStatus(id: string, status: "PAID" | "DUE" | "CANCELLED") {
+  const session = await requireAdmin();
+  if (!STATUSES.includes(status)) throw new Error("Invalid status");
+  const entry = await prisma.expenseEntry.update({
+    where: { id },
+    data: { status, lastEditorId: session.user.id },
+    select: { entryNo: true, payee: true, amount: true },
+  });
+  await audit(session.user.id, "EXPENSE_STATUS", id, `${entry.entryNo} · ${entry.payee} · PKR ${entry.amount} → ${status}`);
   revalidatePath("/admin/expenses");
 }
 

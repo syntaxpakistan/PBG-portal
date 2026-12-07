@@ -934,6 +934,12 @@ model Lead {
 
 // ---------- internal expenses (admin-only register) ----------
 
+enum ExpenseStatus {
+  PAID
+  DUE
+  CANCELLED
+}
+
 model ExpenseEntry {
   id           String        @id @default(cuid())
   entryNo      String        @unique // EXP-2026-0001
@@ -942,6 +948,7 @@ model ExpenseEntry {
   payee        String
   description  String
   amount       Float
+  status       ExpenseStatus @default(DUE)
   currency     String        @default("PKR")
   method       String? // BANK_TRANSFER, JAZZCASH, EASYPAISA, CARD, CASH, OTHER
   reference    String? // invoice / receipt / transaction no

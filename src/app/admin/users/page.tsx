@@ -3,6 +3,7 @@ export const instant = false
 import { prisma } from "@/lib/prisma";
 import { PageHead, StatusBadge } from "@/components/portal/ui";
 import { Pagination, PAGE_SIZE, pageOf, qs } from "@/components/portal/pagination";
+import { RoleFilterSelect } from "./role-filter";
 
 const ROLE_LABEL: Record<string, string> = {
   CUSTOMER: "Customer",
@@ -43,13 +44,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
       <PageHead title="Users & organizations" sub={`Every account on the Gateway, ${total} total.`} />
       <form className="mb-4 flex flex-wrap items-center gap-2">
         <input name="q" defaultValue={q ?? ""} placeholder="Search name, email or org…" className="w-full max-w-xs rounded-full border border-line bg-surface px-4 py-2 text-[13px] outline-none focus:border-navy-3" />
-        <select name="role" defaultValue={role ?? ""} className="rounded-full border border-line bg-surface px-4 py-2 text-[13px] outline-none focus:border-navy-3">
-          <option value="">All roles</option>
-          <option value="CUSTOMER">Customers</option>
-          <option value="PROVIDER">Providers</option>
-          <option value="SUPPLIER">Suppliers</option>
-          <option value="ADMIN">Admins</option>
-        </select>
+        <RoleFilterSelect defaultValue={role ?? ""} />
         <button type="submit" className="btn-outline !py-2 text-[12.5px]">Filter</button>
       </form>
       <div className="card overflow-hidden">

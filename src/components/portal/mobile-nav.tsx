@@ -44,7 +44,7 @@ export function PortalMobileNav({
   return (
     <>
       {/* mobile top bar */}
-      <div className="sticky top-0 z-40 flex h-14 items-center justify-between border-b border-line bg-navy px-4 lg:hidden">
+      <div className="sticky top-0 z-40 flex h-14 items-center justify-between border-b border-line bg-navy px-4 lg:hidden print:hidden">
         <div className="flex min-w-0 items-center gap-2.5">
           <Link href="/" className="flex shrink-0 items-center" aria-label="Pakistan Biotechnology Gateway home">
             <Image src="/brand/pbg-logo-dark.webp" alt="Pakistan Biotechnology Gateway" width={1024} height={334} priority className="h-11 w-auto" />

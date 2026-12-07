@@ -1,10 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Loader2, Pencil, Trash2, Paperclip, X } from "lucide-react";
+import { Loader2, Pencil, Printer, Trash2, Paperclip, X } from "lucide-react";
 import { toast } from "sonner";
-import { createExpense, updateExpense, deleteExpense, removeExpenseFile } from "@/lib/actions/expenses";
+import { createExpense, updateExpense, deleteExpense, removeExpenseFile, setExpenseStatus } from "@/lib/actions/expenses";
 import { FileLink } from "@/components/portal/file-link";
 
 export const EXPENSE_CATEGORIES = [
@@ -28,6 +29,7 @@ export interface ExpenseLite {
   payee: string;
   description: string;
   amount: number;
+  status: "PAID" | "DUE" | "CANCELLED";
   method: string | null;
   reference: string | null;
   notes: string | null;
@@ -82,7 +84,15 @@ function Fields({ entry }: { entry?: ExpenseLite }) {
         <label className={label}>Description *</label>
         <input name="description" required defaultValue={entry?.description} placeholder="What was this expense for?" className={input} />
       </div>
-      <div className="mt-3 grid gap-3 sm:grid-cols-3">
+      <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div>
+          <label className={label}>Status</label>
+          <select name="status" defaultValue={entry?.status ?? "DUE"} className={input}>
+            <option value="DUE">Due (unpaid)</option>
+            <option value="PAID">Paid</option>
+            <option value="CANCELLED">Cancelled</option>
+          </select>
+        </div>
         <div>
           <label className={label}>Payment method</label>
           <select name="method" defaultValue={entry?.method ?? ""} className={input}>
@@ -148,6 +158,21 @@ export function ExpenseRow({ entry }: { entry: ExpenseLite }) {
           <div className="flex flex-wrap items-center gap-2">
             <span className="font-mono text-[12px] font-semibold text-ink">{entry.entryNo}</span>
             <span className="rounded-full bg-paper-2 px-2 py-0.5 text-[11px] font-medium text-body">{entry.category}</span>
+            <button
+              type="button"
+              title="Click to change status"
+              onClick={() => {
+                const next = entry.status === "DUE" ? "PAID" : entry.status === "PAID" ? "CANCELLED" : "DUE";
+                act(() => setExpenseStatus(entry.id, next), `Status → ${next === "DUE" ? "Due" : next === "PAID" ? "Paid" : "Cancelled"}.`);
+              }}
+              className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                entry.status === "PAID" ? "bg-(--st-green-bg) text-(--st-green-fg)"
+                : entry.status === "CANCELLED" ? "bg-paper-2 text-muted line-through"
+                : "bg-(--st-amber-bg) text-(--st-amber-fg)"
+              } hover:ring-2 hover:ring-navy/30`}
+            >
+              {entry.status === "DUE" ? "Due" : entry.status === "PAID" ? "Paid" : "Cancelled"}
+            </button>
             <span className="text-muted">{fmtDate(entry.date)}</span>
           </div>
           <p className="mt-1 font-medium text-ink">{entry.payee} — {entry.description}</p>
@@ -178,6 +203,22 @@ export function ExpenseRow({ entry }: { entry: ExpenseLite }) {
         </div>
         <div className="flex items-center gap-3">
           <span className="font-display text-[16px] font-semibold text-ink">PKR {entry.amount.toLocaleString()}</span>
+          {entry.status === "DUE" && (
+            <button
+              type="button"
+              onClick={() => act(() => setExpenseStatus(entry.id, "PAID"), "Marked as paid.")}
+              className="rounded-full bg-(--st-green-bg) px-3 py-1 text-[11.5px] font-semibold text-(--st-green-fg) hover:opacity-80"
+            >
+              Mark paid
+            </button>
+          )}
+          <Link
+            href={`/admin/expenses/${entry.id}`}
+            title="Open voucher / print"
+            className="grid size-8 place-items-center rounded-lg border border-line text-muted hover:border-navy hover:text-navy"
+          >
+            <Printer className="size-4" />
+          </Link>
           <button type="button" onClick={() => setEditing(!editing)} className="btn-outline !px-3 !py-1.5 text-[12px]">
             <Pencil className="size-3.5" /> {editing ? "Close" : "Edit"}
           </button>

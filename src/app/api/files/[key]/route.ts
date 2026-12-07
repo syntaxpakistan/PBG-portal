@@ -34,7 +34,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ key:
   const isAdmin = session?.user.role === "ADMIN";
 
   // check which entity owns this key
-  const [resultFile, message, enquiryMsg, rfq, payment, product, enquiry] = await Promise.all([
+  const [resultFile, message, enquiryMsg, rfq, payment, product, enquiry, expenseFile] = await Promise.all([
     prisma.resultFile.findFirst({ where: { storageKey: key }, include: { project: true } }),
     prisma.message.findFirst({ where: { attachmentKey: key }, include: { project: true } }),
     prisma.enquiryMessage.findFirst({ where: { attachmentKey: key }, include: { enquiry: { include: { supplier: { select: { userId: true } } } } } }),
@@ -42,10 +42,15 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ key:
     prisma.payment.findFirst({ where: { receiptKey: key }, include: { invoice: { include: { billedUser: { select: { role: true } } } } } }),
     prisma.product.findFirst({ where: { OR: [{ imageKey: key }, { datasheetKey: key }] }, include: { supplier: { select: { userId: true } } } }),
     prisma.enquiry.findFirst({ where: { quoteFileKey: key }, include: { supplier: { select: { userId: true } } } }),
+    prisma.expenseFile.findFirst({ where: { storageKey: key } }),
   ]);
 
   let filename: string | null = null;
-  if (product) {
+  if (expenseFile) {
+    // internal expense evidence, admin-only
+    if (!isAdmin) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    filename = expenseFile.filename;
+  } else if (product) {
     // marketplace assets, public once the listing is approved; the owning
     // supplier and admins can always fetch them (incl. pending images)
     const owner = product.supplier.userId === uid;

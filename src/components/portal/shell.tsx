@@ -33,7 +33,7 @@ export async function PortalShell({
       {/* mobile top bar + drawer */}
       <PortalMobileNav title={title} items={items} gearItems={gearItems} unread={unread} name={user.name} email={user.email} />
       {/* sidebar, desktop only */}
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-60 flex-col border-r border-line bg-navy lg:flex">
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-60 flex-col border-r border-line bg-navy lg:flex print:hidden">
         <div className="px-5 pt-5">
           <Link href="/" className="inline-block" aria-label="Pakistan Biotechnology Gateway home">
             <Image src="/brand/pbg-logo-dark.webp" alt="Pakistan Biotechnology Gateway" width={1024} height={334} priority className="h-16 w-auto" />
@@ -64,7 +64,7 @@ export async function PortalShell({
         </div>
       </aside>
       {/* content */}
-      <main className="portal-content flex-1 p-4 sm:p-6 lg:ml-60 lg:p-8">{children}</main>
+      <main className="portal-content flex-1 p-4 sm:p-6 lg:ml-60 lg:p-8 print:ml-0 print:p-0">{children}</main>
     </div>
   );
 }
