@@ -6,7 +6,7 @@ import { auth } from "@/lib/auth";
 import { PLANS } from "@/lib/plans";
 import { getSession } from "@/lib/session";
 import { grantReauth } from "@/lib/reauth";
-import { createOrgProfileFor } from "./onboarding";
+import { createOrgProfileFor } from "@/lib/org-profile";
 
 const DEST: Record<string, string> = {
   ADMIN: "/admin",

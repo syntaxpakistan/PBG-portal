@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { notify, notifyAllAdmins } from "@/lib/notify";
 import { getGraceDays, getInvoiceDueDays, getPlanPricing } from "@/lib/settings";
-import { issueInvoice } from "@/lib/actions/billing";
+import { issueInvoice } from "@/lib/billing-core";
 import { PLANS, planTermLabel, FREE_PERIOD_MONTHS } from "@/lib/plans";
 
 function billingHrefFor(role: string) {

@@ -46,6 +46,14 @@ export const auth = betterAuth({
           return { data: { ...user, role: role && allowed.includes(role) ? role : "CUSTOMER" } };
         },
       },
+      update: {
+        // role is admin-managed only — strip it from any profile-update payload
+        // so a signed-in user can never promote themselves via updateUser()
+        before: async (user) => {
+          const { role: _role, ...rest } = user as Record<string, unknown>;
+          return { data: rest };
+        },
+      },
     },
   },
   user: {
