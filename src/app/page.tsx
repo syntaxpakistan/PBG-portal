@@ -2,7 +2,7 @@ export const instant = false;
 
 import type { Metadata } from "next";
 import { Landing } from "@/components/landing";
-import { getAllPlanPricing } from "@/lib/settings";
+import { getAllPlanPricing, getRegistrationPricing } from "@/lib/settings";
 
 export const metadata: Metadata = {
   title: "Pakistan Biotechnology Gateway, The national marketplace for biotech services",
@@ -11,6 +11,6 @@ export const metadata: Metadata = {
 };
 
 export default async function GatewayLanding() {
-  const pricing = await getAllPlanPricing();
-  return <Landing pricing={pricing} />;
+  const [pricing, registration] = await Promise.all([getAllPlanPricing(), getRegistrationPricing()]);
+  return <Landing pricing={pricing} registration={registration} />;
 }

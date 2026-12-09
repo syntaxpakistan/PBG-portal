@@ -101,7 +101,7 @@ export async function assertPartnerActive(userId: string): Promise<PartnerAccess
   return access;
 }
 
-/** plan tier for sorting/priority, higher plans rank first */
+/** plan tier for sorting/priority, single paid plan now */
 export function planTier(plan: string | null | undefined): number {
-  return plan === "CUSTOM" ? 2 : plan === "PRO" ? 1 : 0;
+  return plan === "BASIC" ? 1 : 0;
 }

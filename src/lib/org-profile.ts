@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
-import { PLANS, freePeriodEnd, FREE_PERIOD_MONTHS, type PlanKey } from "@/lib/plans";
-import { getPlanPricing } from "@/lib/settings";
+import { PLANS, planTermLabel, type PlanKey } from "@/lib/plans";
+import { discountNote, getInvoiceDueDays, getPlanPricing, getRegistrationPricing } from "@/lib/settings";
+import { issueInvoice } from "@/lib/billing-core";
 import type { Plan } from "@prisma/client";
 import { normalizeUrl } from "@/lib/utils";
 import { notifyAllAdmins } from "@/lib/notify";
@@ -36,7 +37,10 @@ export type OrgProfileInput = {
 
 export async function createOrgProfileFor(input: OrgProfileInput) {
   const planKey = (input.plan && input.plan in PLANS ? input.plan : "BASIC") as PlanKey;
-  const planPrice = (await getPlanPricing(planKey)).final;
+  const pricing = await getPlanPricing(planKey);
+  const planPrice = pricing.final;
+  const dueIn = (await getInvoiceDueDays()) * 864e5;
+  const regPricing = await getRegistrationPricing();
 
   if (input.role === "PROVIDER") {
     await prisma.providerProfile.create({
@@ -56,17 +60,31 @@ export async function createOrgProfileFor(input: OrgProfileInput) {
         bio: input.bio,
       },
     });
-    // launch promo: free access for FREE_PERIOD_MONTHS, first invoice auto-issues at period end
-    const freeEnd = freePeriodEnd();
-    await prisma.subscription.create({
-      data: {
-        userId: input.userId, plan: planKey as Plan, pricePkr: planPrice,
-        status: "ACTIVE", startedAt: new Date(), expiresAt: freeEnd, freeUntil: freeEnd,
-      },
+    const sub = await prisma.subscription.create({
+      data: { userId: input.userId, plan: planKey as Plan, pricePkr: planPrice },
     });
+    await issueInvoice({
+      billedUserId: input.userId,
+      issuerType: "PLATFORM",
+      subscriptionId: sub.id,
+      currency: "PKR",
+      dueAt: new Date(Date.now() + dueIn),
+      note: `${PLANS[planKey].label} plan, first billing cycle`,
+      items: [{ description: `Gateway ${PLANS[planKey].label} subscription, ${planTermLabel(planKey)} term${discountNote(pricing)}`, unitPrice: planPrice }],
+    });
+    if (regPricing.final > 0) {
+      await issueInvoice({
+        billedUserId: input.userId,
+        issuerType: "PLATFORM",
+        currency: "PKR",
+        dueAt: new Date(Date.now() + dueIn),
+        note: "One-time partner registration fee",
+        items: [{ description: `Gateway registration, one-time${discountNote(regPricing)}`, unitPrice: regPricing.final }],
+      });
+    }
     await notifyAllAdmins(
       "New laboratory registration, approval needed",
-      `${input.orgName} signed up for the ${PLANS[planKey].label} plan (${FREE_PERIOD_MONTHS} months free) and is waiting in the verification queue.`,
+      `${input.orgName} signed up for the ${PLANS[planKey].label} plan and is waiting in the verification queue.`,
       "/admin/verification"
     );
   } else if (input.role === "SUPPLIER") {
@@ -83,17 +101,31 @@ export async function createOrgProfileFor(input: OrgProfileInput) {
         bio: input.bio,
       },
     });
-    // launch promo: free access for FREE_PERIOD_MONTHS, first invoice auto-issues at period end
-    const freeEnd = freePeriodEnd();
-    await prisma.subscription.create({
-      data: {
-        userId: input.userId, plan: planKey as Plan, pricePkr: planPrice,
-        status: "ACTIVE", startedAt: new Date(), expiresAt: freeEnd, freeUntil: freeEnd,
-      },
+    const sub = await prisma.subscription.create({
+      data: { userId: input.userId, plan: planKey as Plan, pricePkr: planPrice },
     });
+    await issueInvoice({
+      billedUserId: input.userId,
+      issuerType: "PLATFORM",
+      subscriptionId: sub.id,
+      currency: "PKR",
+      dueAt: new Date(Date.now() + dueIn),
+      note: `${PLANS[planKey].label} plan, first billing cycle`,
+      items: [{ description: `Gateway ${PLANS[planKey].label} subscription, ${planTermLabel(planKey)} term${discountNote(pricing)}`, unitPrice: planPrice }],
+    });
+    if (regPricing.final > 0) {
+      await issueInvoice({
+        billedUserId: input.userId,
+        issuerType: "PLATFORM",
+        currency: "PKR",
+        dueAt: new Date(Date.now() + dueIn),
+        note: "One-time partner registration fee",
+        items: [{ description: `Gateway registration, one-time${discountNote(regPricing)}`, unitPrice: regPricing.final }],
+      });
+    }
     await notifyAllAdmins(
       "New supplier registration, approval needed",
-      `${input.orgName} signed up for the ${PLANS[planKey].label} plan (${FREE_PERIOD_MONTHS} months free) and is waiting in the verification queue.`,
+      `${input.orgName} signed up for the ${PLANS[planKey].label} plan and is waiting in the verification queue.`,
       "/admin/verification"
     );
   } else if (input.role === "CUSTOMER") {

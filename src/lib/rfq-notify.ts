@@ -18,15 +18,6 @@ export async function notifyProvidersForRfq(rfq: { id: string; refNo: string; ti
   const targets = new Map(
     [...(routed.length ? routed : providers), ...providers.filter((p) => invitedSet.has(p.id))].map((p) => [p.id, p])
   );
-  // PRO/CUSTOM partners get priority routing, every capability-matched RFQ reaches them
-  const prioritySubs = await prisma.subscription.findMany({
-    where: { userId: { in: providers.map((p) => p.userId) }, status: "ACTIVE", plan: { in: ["PRO", "CUSTOM"] } },
-    select: { userId: true },
-  });
-  const priorityUsers = new Set(prioritySubs.map((s) => s.userId));
-  for (const p of providers) {
-    if (priorityUsers.has(p.userId) && (routed.some((r) => r.id === p.id) || invitedSet.has(p.id))) targets.set(p.id, p);
-  }
   const details = [
     `${rfq.title}`,
     `${rfq.serviceCategory} · ${rfq.organism} · ${rfq.sampleCount} × ${rfq.sampleType}`,

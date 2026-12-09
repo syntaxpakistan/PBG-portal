@@ -3,10 +3,10 @@
 import { useState } from "react";
 import { Loader2 } from "lucide-react";
 import { setSubscriptionStatus, setSubscriptionPlan, extendSubscription, reactivateSubscription } from "@/lib/actions/admin";
-import { PLANS } from "@/lib/plans";
+import { PLANS, type PlanKey } from "@/lib/plans";
 import { toast } from "sonner";
 
-export function SubButtons({ id, status, plan, renewRequested, requestedPlan, prices }: { id: string; status: string; plan: keyof typeof PLANS; renewRequested?: boolean; requestedPlan?: string | null; prices?: Record<string, number> }) {
+export function SubButtons({ id, status, plan, renewRequested, requestedPlan, prices }: { id: string; status: string; plan: string; renewRequested?: boolean; requestedPlan?: string | null; prices?: Record<string, number> }) {
   const [loading, setLoading] = useState(false);
   async function act(fn: () => Promise<unknown>, msg: string) {
     setLoading(true);
@@ -14,7 +14,7 @@ export function SubButtons({ id, status, plan, renewRequested, requestedPlan, pr
     setLoading(false);
   }
   async function changePlan() {
-    const p = prompt("New plan: BASIC, PRO or CUSTOM", plan)?.toUpperCase() as keyof typeof PLANS | undefined;
+    const p = prompt("New plan: BASIC", plan)?.toUpperCase() as PlanKey | undefined;
     if (!p || !(p in PLANS) || p === plan) return;
     await act(() => setSubscriptionPlan(id, p, prices?.[p] ?? PLANS[p].price), `Plan → ${PLANS[p].label}`);
   }
@@ -34,9 +34,9 @@ export function SubButtons({ id, status, plan, renewRequested, requestedPlan, pr
           className="rounded-full border border-line px-3 py-1 text-[11.5px] text-muted hover:bg-paper-2">Cancel</button>
       )}
       {requestedPlan && requestedPlan !== plan && requestedPlan in PLANS && (
-        <button onClick={() => act(() => setSubscriptionPlan(id, requestedPlan as keyof typeof PLANS, prices?.[requestedPlan] ?? PLANS[requestedPlan as keyof typeof PLANS].price), `Plan change approved → ${PLANS[requestedPlan as keyof typeof PLANS].label}.`)}
+        <button onClick={() => act(() => setSubscriptionPlan(id, requestedPlan as PlanKey, prices?.[requestedPlan] ?? PLANS[requestedPlan as PlanKey].price), `Plan change approved → ${PLANS[requestedPlan as PlanKey].label}.`)}
           className="rounded-full bg-navy px-3 py-1 text-[11.5px] font-medium text-yellow hover:bg-navy-2">
-          Approve {PLANS[requestedPlan as keyof typeof PLANS].label}
+          Approve {PLANS[requestedPlan as PlanKey].label}
         </button>
       )}
       {renewRequested && (

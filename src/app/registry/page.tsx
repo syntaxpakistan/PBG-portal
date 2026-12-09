@@ -10,7 +10,7 @@ import { FlaskConical, MapPin, Cpu, TestTubes, BadgeCheck, Star, Sparkles, Boxes
 export const metadata = { title: "National Facility Registry, Pakistan Biotechnology Gateway" };
 
 const isFeatured = (sub: { plan: string; status: string; expiresAt: Date | null } | null | undefined) =>
-  !!sub && sub.status === "ACTIVE" && (sub.plan === "PRO" || sub.plan === "CUSTOM");
+  !!sub && sub.status === "ACTIVE" && sub.plan === "BASIC";
 
 export default async function RegistryPage({ searchParams }: { searchParams: Promise<{ q?: string; city?: string; cat?: string; tab?: string }> }) {
   const { q, city, cat, tab } = await searchParams;

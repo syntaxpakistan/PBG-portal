@@ -6,7 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/session";
 import { notify, notifyAllAdmins } from "@/lib/notify";
 import { saveUpload } from "@/lib/files";
-import { PLANS, planTermMs, freePeriodEnd, FREE_PERIOD_MONTHS, type PlanKey } from "@/lib/plans";
+import { PLANS, planDef, planTermLabel, planTermMs, type PlanKey } from "@/lib/plans";
 import { discountNote, getFeePercent, getInvoiceDueDays, getPlanPricing, getAnalyticsAddonPricing } from "@/lib/settings";
 import { hasAnalyticsAccess } from "@/lib/entitlements";
 import type { Invoice, Payment, Plan } from "@prisma/client";
@@ -139,8 +139,8 @@ async function applyConfirmedPayment(paymentId: string) {
       });
       await notify({
         toUserId: invoice.billedUserId,
-        subject: `Subscription activated, ${PLANS[sub.plan].label} plan`,
-        body: `Payment confirmed, your ${PLANS[sub.plan].label} plan is active until ${new Date(base.getTime() + planTermMs(sub.plan)).toLocaleDateString()}.`,
+        subject: `Subscription activated, ${planDef(sub.plan).label} plan`,
+        body: `Payment confirmed, your ${planDef(sub.plan).label} plan is active until ${new Date(base.getTime() + planTermMs(sub.plan)).toLocaleDateString()}.`,
         href: billingHref(payment.invoice.billedUser.role),
       });
       await audit(payment.confirmedById ?? payment.recordedById, "SUBSCRIPTION_ACTIVATED", "Subscription", sub.id, `${sub.plan} · ${invoice.number}`);
@@ -342,20 +342,25 @@ export async function requestPlanChange(plan: string) {
   const sub = await prisma.subscription.findUnique({ where: { userId: session.user.id } });
   if (sub && sub.plan === plan) throw new Error("Already on this plan");
   if (!sub) {
-    // no subscription yet, launch promo: free access first, invoice auto-issues at period end
+    // no subscription yet, create one on the requested plan; invoice goes out immediately
     const pricing = await getPlanPricing(planKey);
     const planPrice = pricing.final;
-    const freeEnd = freePeriodEnd();
     const created = await prisma.subscription.create({
-      data: {
-        userId: session.user.id, plan: planKey as Plan, pricePkr: planPrice,
-        status: "ACTIVE", startedAt: new Date(), expiresAt: freeEnd, freeUntil: freeEnd,
-      },
+      data: { userId: session.user.id, plan: planKey as Plan, pricePkr: planPrice },
     });
-    await audit(session.user.id, "SUBSCRIPTION_CREATED", "Subscription", created.id, `${planKey} · ${FREE_PERIOD_MONTHS}mo free`);
+    await issueInvoice({
+      billedUserId: session.user.id,
+      issuerType: "PLATFORM",
+      subscriptionId: created.id,
+      currency: "PKR",
+      dueAt: new Date(Date.now() + (await getInvoiceDueDays()) * 864e5),
+      note: `${PLANS[planKey].label} plan, first billing cycle`,
+      items: [{ description: `Gateway ${PLANS[planKey].label} subscription, ${planTermLabel(planKey)} term${discountNote(pricing)}`, unitPrice: planPrice }],
+    });
+    await audit(session.user.id, "SUBSCRIPTION_CREATED", "Subscription", created.id, planKey);
     await notifyAllAdmins(
       `New subscription: ${planKey}`,
-      `${session.user.name} (${session.user.email}) started the ${PLANS[planKey].label} plan with ${FREE_PERIOD_MONTHS} months free. First invoice issues automatically at period end.`,
+      `${session.user.name} (${session.user.email}) subscribed to the ${PLANS[planKey].label} plan. Confirm payment to activate.`,
       "/admin/subscriptions"
     );
   } else {

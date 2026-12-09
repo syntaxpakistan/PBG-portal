@@ -1,4 +1,4 @@
-import { PLANS, SUPPLIER_FEATURES, planTermLabel } from "@/lib/plans";
+import { planDef, SUPPLIER_FEATURES, planTermLabel, type PlanKey } from "@/lib/plans";
 import { BadgeCheck, Clock3 } from "lucide-react";
 import { requestRenewal } from "@/lib/actions/marketplace";
 import type { Subscription } from "@prisma/client";
@@ -13,8 +13,8 @@ const STATUS_TXT: Record<string, [string, string]> = {
 
 export function SubscriptionCard({ sub, isSupplier }: { sub: Subscription | null; isSupplier?: boolean }) {
   if (!sub) return null;
-  const plan = PLANS[sub.plan];
-  const features = isSupplier ? SUPPLIER_FEATURES[sub.plan] : plan.features;
+  const plan = planDef(sub.plan);
+  const features = isSupplier ? (SUPPLIER_FEATURES[sub.plan as PlanKey] ?? plan.features) : plan.features;
   const [cls, label] = STATUS_TXT[sub.status] ?? STATUS_TXT.CANCELLED;
   return (
     <div className="card overflow-hidden">
@@ -40,11 +40,7 @@ export function SubscriptionCard({ sub, isSupplier }: { sub: Subscription | null
             Syntax will invoice you after verifying your organization. Payment confirms activation.
           </p>
         )}
-        {sub.freeUntil && sub.status === "ACTIVE" && new Date(sub.freeUntil) > new Date() ? (
-          <p className="mt-3 rounded-lg border border-(--st-green-bd, #bfe3c6) bg-(--st-green-bg) px-3.5 py-2.5 text-[12px] text-(--st-green-fg)">
-            Free until {new Date(sub.freeUntil).toLocaleDateString()}, your first invoice arrives after the free period ends.
-          </p>
-        ) : sub.expiresAt && (
+        {sub.expiresAt && (
           <p className="mt-3 text-[11.5px] text-muted">Renews until {sub.expiresAt.toLocaleDateString()}</p>
         )}
         {sub.renewRequestedAt ? (

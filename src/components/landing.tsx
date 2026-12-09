@@ -3,11 +3,11 @@
 import Link from "next/link";
 
 import {
-  ArrowRight, BadgeCheck, Boxes, Building2, CircleCheck, Cpu, Crown, Dna, Eye, FileText,
-  FlaskConical, GraduationCap, Handshake, Landmark, Lock, MessagesSquare, Rocket, Sprout,
-  PackageCheck, Search, ShieldCheck, Stethoscope, TestTubes, Timer, Users, Workflow,
+  ArrowRight, BadgeCheck, Boxes, Building2, CircleCheck, Cpu, Dna, Eye, FileText,
+  FlaskConical, GraduationCap, Handshake, Landmark, Lock, MessagesSquare, Sprout,
+  PackageCheck, ShieldCheck, Stethoscope, TestTubes, Timer, Users, Workflow,
 } from "lucide-react";
-import { PLANS, FREE_PERIOD_MONTHS, type PlanKey } from "@/lib/plans";
+import { PLANS, type PlanKey } from "@/lib/plans";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
 import { BgVideo } from "@/components/bg-video";
@@ -104,7 +104,7 @@ const EXCHANGE_EXTRA: ExchangeCard[] = [
   { icon: MessagesSquare, title: "Consult an expert to plan your experiment", desc: "Get guidance on experimental design, sample requirements, sequencing platforms and bioinformatics before you start.", cta: "Request a consultation", href: "/#contact" },
 ];
 
-export function Landing({ pricing }: { pricing: Record<PlanKey, { price: number; discount: number; final: number }> }) {
+export function Landing({ pricing, registration }: { pricing: Record<PlanKey, { price: number; discount: number; final: number }>; registration: { price: number; discount: number; final: number } }) {
   const TIERS = [
     {
       key: "CUSTOMER", icon: Users, label: "Customer", tagline: "For researchers, universities, hospitals & industry",
@@ -117,11 +117,23 @@ export function Landing({ pricing }: { pricing: Record<PlanKey, { price: number;
       ],
       cta: "Join as a customer",
     },
-    ...(["BASIC", "PRO", "CUSTOM"] as const).map((key) => ({
-      key, icon: key === "CUSTOM" ? Crown : key === "PRO" ? Rocket : Sprout,
+    {
+      key: "REGISTRATION", icon: BadgeCheck, label: "Registration",
+      tagline: "One-time partner onboarding",
+      price: registration.price, discount: registration.discount, final: registration.final, popular: false,
+      duration: "one-time",
+      features: [
+        "One-time per organization",
+        "Organization verification & registry listing",
+        "No recurring charge",
+      ],
+      cta: "Start registration",
+    },
+    ...(["BASIC"] as const).map((key) => ({
+      key, icon: Sprout,
       label: PLANS[key].label, tagline: PLANS[key].tagline,
-      price: pricing[key].price, discount: pricing[key].discount, final: pricing[key].final, popular: key === "PRO",
-      duration: key === "BASIC" ? "1 year" : key === "PRO" ? "3 years" : "5 years",
+      price: pricing[key].price, discount: pricing[key].discount, final: pricing[key].final, popular: true,
+      duration: "1 year",
       features: [...PLANS[key].features],
       cta: `Start with ${PLANS[key].label}`,
     })),
@@ -338,56 +350,28 @@ export function Landing({ pricing }: { pricing: Record<PlanKey, { price: number;
             </div>
           </Reveal>
           <div id="pricing" className="scroll-mt-24">
-          <Stagger className="mt-10 grid gap-5 lg:grid-cols-[minmax(0,300px)_1fr]">
-            {(() => {
-              const t = TIERS[0];
-              return (
-                <div key={t.key} className="card card-hover relative flex flex-col p-7">
-                  <t.icon className="size-7 text-blue" />
-                  <h3 className="mt-3 text-[17px] font-semibold text-ink">{t.label}</h3>
-                  <p className="mt-1 min-h-9 text-[12.5px] leading-snug text-body">{t.tagline}</p>
-                  <p className="mt-4">
-                    <span className="font-display text-[32px] font-semibold tracking-tight text-ink">Free</span>
-                  </p>
-                  <ul className="mt-5 flex-1 space-y-2 border-t border-line pt-5">
-                    {t.features.map((f) => (
-                      <li key={f} className="flex items-start gap-2.5 text-[12.5px] leading-snug text-body">
-                        <CircleCheck className="mt-0.5 size-4 shrink-0 text-(--st-green-fg)" /> {f}
-                      </li>
-                    ))}
-                  </ul>
-                  <Link
-                    href="/biogateway"
-                    className="mt-6 inline-flex justify-center rounded-full border border-line px-5 py-2.5 text-[13px] font-semibold text-ink transition-colors hover:border-navy hover:bg-surface"
-                  >
-                    {t.cta}
-                  </Link>
-                </div>
-              );
-            })()}
-            <div className="flex flex-col rounded-2xl border border-navy/15 bg-navy p-4 sm:p-5">
-              <div className="flex items-center justify-between px-2 pb-4 pt-1">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#a2c1d7]">For partner labs &amp; suppliers</p>
-                <p className="text-[11px] font-medium text-yellow">50% launch discount applied</p>
-              </div>
-              <div className="grid flex-1 gap-4 sm:grid-cols-3">
-                {TIERS.slice(1).map((t) => (
-                  <div
-                    key={t.key}
-                    className={`card relative flex flex-col p-6 ${t.popular ? "ring-2 ring-yellow" : ""}`}
-                  >
-                    {t.popular && (
-                      <span className="absolute -top-2.5 left-5 rounded-full bg-yellow px-3 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-navy">
-                        Most popular
-                      </span>
-                    )}
-                    <t.icon className="size-7 text-blue" />
-                    {"duration" in t && t.duration && (
-                      <p className="mt-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-blue">{t.duration}</p>
-                    )}
-                    <h3 className="mt-1 text-[17px] font-semibold text-ink">{t.label}</h3>
-                    <p className="mt-1 min-h-9 text-[12.5px] leading-snug text-body">{t.tagline}</p>
-                    <div className="mt-4">
+          <Stagger className="mx-auto mt-10 grid max-w-5xl gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {TIERS.map((t) => (
+              <div
+                key={t.key}
+                className={`card card-hover relative flex flex-col p-7 ${t.popular ? "ring-2 ring-yellow" : ""}`}
+              >
+                {t.popular && (
+                  <span className="absolute -top-2.5 left-5 rounded-full bg-yellow px-3 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-navy">
+                    Most popular
+                  </span>
+                )}
+                <t.icon className="size-7 text-blue" />
+                {"duration" in t && t.duration && (
+                  <p className="mt-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-blue">{t.duration}</p>
+                )}
+                <h3 className="mt-1 text-[17px] font-semibold text-ink">{t.label}</h3>
+                <p className="mt-1 min-h-9 text-[12.5px] leading-snug text-body">{t.tagline}</p>
+                <div className="mt-4">
+                  {t.price === 0 ? (
+                    <p className="font-display text-[28px] font-semibold tracking-tight text-ink">Free</p>
+                  ) : (
+                    <>
                       <p className="flex h-[18px] items-center gap-1.5">
                         {t.discount > 0 && (
                           <>
@@ -397,31 +381,31 @@ export function Landing({ pricing }: { pricing: Record<PlanKey, { price: number;
                         )}
                       </p>
                       <p className="mt-1">
-                        <span className="font-display text-[24px] font-semibold tracking-tight text-(--st-green-fg)">{FREE_PERIOD_MONTHS} months free</span>
+                        <span className="font-display text-[28px] font-semibold tracking-tight text-(--st-green-fg)">PKR {t.final.toLocaleString()}</span>
                       </p>
                       <p className="mt-0.5 text-[12px] text-muted">
-                        then PKR {t.final.toLocaleString()} / {"duration" in t && t.duration ? t.duration : "term"}
+                        / {"duration" in t && t.duration ? t.duration : "term"}
                       </p>
-                    </div>
-                    <ul className="mt-5 flex-1 space-y-2 border-t border-line pt-5">
-                      {t.features.map((f) => (
-                        <li key={f} className="flex items-start gap-2.5 text-[12.5px] leading-snug text-body">
-                          <CircleCheck className="mt-0.5 size-4 shrink-0 text-(--st-green-fg)" /> {f}
-                        </li>
-                      ))}
-                    </ul>
-                    <Link
-                      href="/biogateway"
-                      className={`mt-6 inline-flex justify-center rounded-full px-5 py-2.5 text-[13px] font-semibold transition-colors ${
-                        t.popular ? "bg-navy text-white hover:bg-navy-2" : "border border-line text-ink hover:border-navy hover:bg-surface"
-                      }`}
-                    >
-                      {t.cta}
-                    </Link>
-                  </div>
-                ))}
+                    </>
+                  )}
+                </div>
+                <ul className="mt-5 flex-1 space-y-2 border-t border-line pt-5">
+                  {t.features.map((f) => (
+                    <li key={f} className="flex items-start gap-2.5 text-[12.5px] leading-snug text-body">
+                      <CircleCheck className="mt-0.5 size-4 shrink-0 text-(--st-green-fg)" /> {f}
+                    </li>
+                  ))}
+                </ul>
+                <Link
+                  href="/biogateway"
+                  className={`mt-6 inline-flex justify-center rounded-full px-5 py-2.5 text-[13px] font-semibold transition-colors ${
+                    t.popular ? "bg-navy text-white hover:bg-navy-2" : "border border-line text-ink hover:border-navy hover:bg-surface"
+                  }`}
+                >
+                  {t.cta}
+                </Link>
               </div>
-            </div>
+            ))}
           </Stagger>
           </div>
           <Reveal className="mt-8">

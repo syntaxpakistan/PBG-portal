@@ -24,10 +24,10 @@ export async function getPlanPrice(plan: PlanKey): Promise<number> {
 }
 
 export async function getPlanPrices(): Promise<Record<PlanKey, number>> {
-  const [basic, pro, custom] = await Promise.all([
-    getPlanPrice("BASIC"), getPlanPrice("PRO"), getPlanPrice("CUSTOM"),
-  ]);
-  return { BASIC: basic, PRO: pro, CUSTOM: custom };
+  const entries = await Promise.all(
+    (Object.keys(PLANS) as PlanKey[]).map(async (k) => [k, await getPlanPrice(k)] as const)
+  );
+  return Object.fromEntries(entries) as Record<PlanKey, number>;
 }
 
 // ---------- plan discounts ----------
@@ -55,10 +55,10 @@ export async function getPlanPricing(plan: PlanKey): Promise<PlanPricing> {
 }
 
 export async function getAllPlanPricing(): Promise<Record<PlanKey, PlanPricing>> {
-  const [basic, pro, custom] = await Promise.all([
-    getPlanPricing("BASIC"), getPlanPricing("PRO"), getPlanPricing("CUSTOM"),
-  ]);
-  return { BASIC: basic, PRO: pro, CUSTOM: custom };
+  const entries = await Promise.all(
+    (Object.keys(PLANS) as PlanKey[]).map(async (k) => [k, await getPlanPricing(k)] as const)
+  );
+  return Object.fromEntries(entries) as Record<PlanKey, PlanPricing>;
 }
 
 /** billed amount after discount, what new invoices charge */
@@ -77,6 +77,15 @@ export async function getAnalyticsAddonDiscount(): Promise<number> {
 
 export async function getAnalyticsAddonPricing(): Promise<PlanPricing> {
   const [price, discount] = await Promise.all([getAnalyticsAddonPrice(), getAnalyticsAddonDiscount()]);
+  return { price, discount, final: applyDiscount(price, discount) };
+}
+
+/** one-time partner registration fee (PKR), charged once at signup */
+export async function getRegistrationPricing(): Promise<PlanPricing> {
+  const [price, discount] = await Promise.all([
+    getNumberSetting("registration_price", 10000),
+    getNumberSetting("registration_discount", 50),
+  ]);
   return { price, discount, final: applyDiscount(price, discount) };
 }
 

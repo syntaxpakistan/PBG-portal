@@ -6,9 +6,9 @@ import { getSession } from "@/lib/session";
 import { notify } from "@/lib/notify";
 import { notifyProvidersForRfq } from "@/lib/rfq-notify";
 import { issueInvoice } from "@/lib/billing-core";
-import { PLANS, planTermLabel, planTermMs, type PlanKey } from "@/lib/plans";
+import { PLANS, planDef, planTermLabel, planTermMs, type PlanKey } from "@/lib/plans";
 import { pkr } from "@/lib/constants";
-import { discountNote, getInvoiceDueDays, getPlanPricing } from "@/lib/settings";
+import { getInvoiceDueDays, getPlanPricing } from "@/lib/settings";
 import type { VerificationStatus, ComplaintStatus, TxnStatus } from "@prisma/client";
 
 async function requireAdmin() {
@@ -292,7 +292,7 @@ export async function setSubscriptionStatus(id: string, status: "ACTIVE" | "CANC
   if (status === "ACTIVE") {
     const existing = await prisma.invoice.findFirst({ where: { subscriptionId: id } });
     if (!existing) {
-      const plan = PLANS[sub.plan];
+      const plan = planDef(sub.plan);
       await issueInvoice({
         billedUserId: sub.userId,
         issuerType: "PLATFORM",
@@ -309,10 +309,10 @@ export async function setSubscriptionStatus(id: string, status: "ACTIVE" | "CANC
   revalidatePath("/admin/finance");
 }
 
-export async function setSubscriptionPlan(id: string, plan: "BASIC" | "PRO" | "CUSTOM", pricePkr: number) {
+export async function setSubscriptionPlan(id: string, plan: PlanKey, pricePkr: number) {
   const session = await requireAdmin();
   const sub = await prisma.subscription.findUniqueOrThrow({ where: { id }, include: { user: { select: { role: true } } } });
-  const p = PLANS[plan];
+  const p = planDef(plan);
   const data: Record<string, unknown> = { plan, pricePkr, requestedPlan: null, planChangeRequestedAt: null };
   // cancelled/expired subs can't just flip plans, send them back to awaiting payment with a fresh invoice
   const needsReactivation = sub.status === "CANCELLED" || sub.status === "EXPIRED";
@@ -360,7 +360,7 @@ export async function reactivateSubscription(id: string) {
   const session = await requireAdmin();
   const sub = await prisma.subscription.findUniqueOrThrow({ where: { id }, include: { user: { select: { role: true } } } });
   if (sub.status === "ACTIVE") throw new Error("Subscription already active");
-  const p = PLANS[sub.plan];
+  const p = planDef(sub.plan);
   await prisma.subscription.update({
     where: { id },
     data: { status: "PENDING_PAYMENT", startedAt: null, expiresAt: null, renewRequestedAt: null },
@@ -399,7 +399,7 @@ export async function extendSubscription(id: string) {
   const base = sub.expiresAt && sub.expiresAt > new Date() ? sub.expiresAt : new Date();
   // a pending plan-change request is applied on renewal
   const effectivePlan = sub.requestedPlan && sub.requestedPlan in PLANS ? sub.requestedPlan : sub.plan;
-  const plan = PLANS[effectivePlan as keyof typeof PLANS];
+  const plan = planDef(effectivePlan);
   // renewals bill the plan's current price, a pending plan change adopts the new plan's price
   const renewalPricing = sub.requestedPlan ? await getPlanPricing(effectivePlan as PlanKey) : null;
   const renewalPrice = renewalPricing?.final ?? sub.pricePkr;

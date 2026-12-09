@@ -3,7 +3,7 @@ export const instant = false
 import { prisma } from "@/lib/prisma";
 import { PageHead, StatusBadge } from "@/components/portal/ui";
 import { Pagination, PAGE_SIZE, pageOf, qs } from "@/components/portal/pagination";
-import { PLANS, planTermLabel } from "@/lib/plans";
+import { planDef, planTermLabel } from "@/lib/plans";
 import { SubButtons } from "./buttons";
 import { getAllPlanPricing } from "@/lib/settings";
 
@@ -13,7 +13,7 @@ export default async function SubscriptionsPage({ searchParams }: { searchParams
   const page = pageOf(sp);
   const where = {
     ...(status ? { status: status as "ACTIVE" | "PENDING_PAYMENT" | "CANCELLED" | "EXPIRED" } : {}),
-    ...(plan ? { plan: plan as "BASIC" | "PRO" | "CUSTOM" } : {}),
+    ...(plan ? { plan: plan as "BASIC" } : {}),
     ...(q ? {
       user: {
         OR: [
@@ -68,8 +68,6 @@ export default async function SubscriptionsPage({ searchParams }: { searchParams
         <select name="plan" defaultValue={plan ?? ""} className="rounded-full border border-line bg-surface px-4 py-2 text-[13px] outline-none focus:border-navy-3">
           <option value="">All plans</option>
           <option value="BASIC">Basic, PKR 50,000</option>
-          <option value="PRO">Pro, PKR 144,000</option>
-          <option value="CUSTOM">Elite, PKR 240,000</option>
         </select>
         <button type="submit" className="btn-outline !py-2 text-[12.5px]">Filter</button>
       </form>
@@ -97,22 +95,20 @@ export default async function SubscriptionsPage({ searchParams }: { searchParams
                   </td>
                   <td className="px-5 py-3 text-body">{s.user.role === "PROVIDER" ? "Lab" : s.user.role === "SUPPLIER" ? "Supplier" : "Client"}</td>
                   <td className="px-5 py-3 font-medium text-ink">
-                    {PLANS[s.plan].label}
+                    {planDef(s.plan).label}
                     {s.requestedPlan && (
                       <div className="mt-0.5 text-[10.5px] font-medium text-(--st-amber-fg)">
-                        → {PLANS[s.requestedPlan as keyof typeof PLANS]?.label ?? s.requestedPlan} requested
+                        → {planDef(s.requestedPlan).label} requested
                       </div>
                     )}
                   </td>
                   <td className="px-5 py-3 text-body">PKR {s.pricePkr.toLocaleString()}<div className="text-[10.5px] text-muted">{planTermLabel(s.plan)} term</div></td>
                   <td className="px-5 py-3 text-muted">
-                    {s.freeUntil && s.freeUntil > new Date()
-                      ? <span className="text-(--st-green-fg)">free until {s.freeUntil.toLocaleDateString()}</span>
-                      : s.expiresAt ? `until ${s.expiresAt.toLocaleDateString()}` : "—"}
+                    {s.expiresAt ? `until ${s.expiresAt.toLocaleDateString()}` : "—"}
                     {s.renewRequestedAt && <div className="mt-0.5 text-[10.5px] font-medium text-(--st-blue-fg)">renewal requested</div>}
                   </td>
                   <td className="px-5 py-3"><StatusBadge status={s.status} /></td>
-                  <td className="px-5 py-3"><SubButtons id={s.id} status={s.status} plan={s.plan} renewRequested={!!s.renewRequestedAt} requestedPlan={s.requestedPlan} prices={{ BASIC: planPricing.BASIC.final, PRO: planPricing.PRO.final, CUSTOM: planPricing.CUSTOM.final }} /></td>
+                  <td className="px-5 py-3"><SubButtons id={s.id} status={s.status} plan={s.plan} renewRequested={!!s.renewRequestedAt} requestedPlan={s.requestedPlan} prices={Object.fromEntries(Object.entries(planPricing).map(([k, v]) => [k, v.final]))} /></td>
                 </tr>
               );
             })}

@@ -1,9 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { notify, notifyAllAdmins } from "@/lib/notify";
-import { getGraceDays, getInvoiceDueDays, getPlanPricing } from "@/lib/settings";
-import { issueInvoice } from "@/lib/billing-core";
-import { PLANS, planTermLabel, FREE_PERIOD_MONTHS } from "@/lib/plans";
+import { getGraceDays } from "@/lib/settings";
 
 function billingHrefFor(role: string) {
   return role === "PROVIDER" ? "/lab/billing" : role === "SUPPLIER" ? "/supplier/billing" : "/dashboard/billing";
@@ -22,39 +20,7 @@ export async function GET(req: NextRequest) {
 
   const now = new Date();
   const graceMs = (await getGraceDays()) * 864e5;
-  const results = { promoBilled: 0, expired: 0, graceWarned: 0, invoicesAged: 0 };
-
-  // launch promo: free period ended → raise the first paid invoice once.
-  // expiresAt already equals freeUntil, so the normal grace/expiry flow takes
-  // over until the payment is confirmed and the term is applied.
-  const promoEnding = await prisma.subscription.findMany({
-    where: { status: "ACTIVE", freeUntil: { not: null, lte: now }, promoBilledAt: null },
-    include: { user: { select: { name: true, role: true } } },
-  });
-  for (const sub of promoEnding) {
-    const plan = PLANS[sub.plan];
-    const pricing = await getPlanPricing(sub.plan);
-    await issueInvoice({
-      billedUserId: sub.userId,
-      issuerType: "PLATFORM",
-      subscriptionId: sub.id,
-      currency: "PKR",
-      dueAt: new Date(now.getTime() + (await getInvoiceDueDays()) * 864e5),
-      note: `${plan.label} plan, first billing cycle after ${FREE_PERIOD_MONTHS}-month free period`,
-      items: [{
-        description: `Gateway ${plan.label} subscription, ${planTermLabel(sub.plan)} term, first billing after free period`,
-        unitPrice: pricing.final,
-      }],
-    });
-    await prisma.subscription.update({ where: { id: sub.id }, data: { promoBilledAt: new Date() } });
-    await notify({
-      toUserId: sub.userId,
-      subject: `Free period ended, ${plan.label} plan invoice issued`,
-      body: `Your ${FREE_PERIOD_MONTHS}-month free period is over. Invoice for the ${plan.label} plan (${planTermLabel(sub.plan)} term, PKR ${pricing.final.toLocaleString()}) is on your billing page.`,
-      href: billingHrefFor(sub.user.role),
-    });
-    results.promoBilled++;
-  }
+  const results = { expired: 0, graceWarned: 0, invoicesAged: 0 };
 
   // ACTIVE subs past expiresAt but inside grace → warn once (renewRequestedAt doubles as the warn flag's sibling, use audit check via expiresAt proximity)
   const inGrace = await prisma.subscription.findMany({

@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { PageHead } from "@/components/portal/ui";
 import { pkr } from "@/lib/constants";
+import { PLANS } from "@/lib/plans";
 
 function Bar({ pct, tone = "var(--st-blue-fg)" }: { pct: number; tone?: string }) {
   return (
@@ -111,7 +112,7 @@ export default async function ReportsPage() {
 
   // ---- active subscriptions by plan ----
   const activeSubs = subsByPlan.filter((s) => s.status === "ACTIVE");
-  const planRows = ["BASIC", "PRO", "CUSTOM"].map((p) => ({ plan: p, n: activeSubs.filter((s) => s.plan === p).reduce((a, s) => a + s._count, 0) })).filter((r) => r.n > 0);
+  const planRows = (Object.keys(PLANS) as string[]).map((p) => ({ plan: p, n: activeSubs.filter((s) => s.plan === p).reduce((a, s) => a + s._count, 0) })).filter((r) => r.n > 0);
   const planMax = Math.max(1, ...planRows.map((r) => r.n));
 
   return (

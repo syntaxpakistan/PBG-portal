@@ -4,7 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { PageHead } from "@/components/portal/ui";
 import { SettingForm } from "./setting-form";
 import { TextSettingForm } from "./text-setting-form";
-import { getFeePercent, getAllPlanPricing, getAnalyticsAddonPricing, getGraceDays, getInvoiceDueDays, getRfqRateLimit, getEnquiryRateLimit, getPaymentInstructions } from "@/lib/settings";
+import { getFeePercent, getAllPlanPricing, getAnalyticsAddonPricing, getRegistrationPricing, getGraceDays, getInvoiceDueDays, getRfqRateLimit, getEnquiryRateLimit, getPaymentInstructions } from "@/lib/settings";
 import { PLANS, type PlanKey } from "@/lib/plans";
 import { requireRole } from "@/lib/session";
 import { ReauthGate } from "@/components/portal/reauth-gate";
@@ -18,7 +18,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
     const sp = await searchParams;
     return <ReauthGate returnTo="/admin/settings" error={sp.reauth === "wrong"} />;
   }
-  const [fee, planPricing, graceDays, invoiceDueDays, rfqLimit, enquiryLimit, payTo, settings, addonPricing] = await Promise.all([
+  const [fee, planPricing, graceDays, invoiceDueDays, rfqLimit, enquiryLimit, payTo, settings, addonPricing, regPricing] = await Promise.all([
     getFeePercent(),
     getAllPlanPricing(),
     getGraceDays(),
@@ -28,13 +28,12 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
     getPaymentInstructions(),
     prisma.platformSetting.findMany({ orderBy: { key: "asc" } }),
     getAnalyticsAddonPricing(),
+    getRegistrationPricing(),
   ]);
 
-  const planRows: { key: PlanKey; label: string; tagline: string }[] = [
-    { key: "BASIC", label: PLANS.BASIC.label, tagline: PLANS.BASIC.tagline },
-    { key: "PRO", label: PLANS.PRO.label, tagline: PLANS.PRO.tagline },
-    { key: "CUSTOM", label: PLANS.CUSTOM.label, tagline: PLANS.CUSTOM.tagline },
-  ];
+  const planRows: { key: PlanKey; label: string; tagline: string }[] = (Object.keys(PLANS) as PlanKey[]).map((key) => ({
+    key, label: PLANS[key].label, tagline: PLANS[key].tagline,
+  }));
 
   return (
     <div className="max-w-6xl">
@@ -102,6 +101,21 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
               Term price in PKR (covers the full plan term). New invoices use the updated price; existing subscriptions keep their billed rate.
             </p>
             <div className="mt-4 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
+              <div>
+                <div className="text-[13px] font-semibold text-ink">Registration fee</div>
+                <div className="text-[11.5px] text-muted">One-time, charged at partner signup (labs &amp; suppliers)</div>
+                {regPricing.discount > 0 && (
+                  <div className="mt-0.5 text-[11px] font-medium text-(--st-green-fg)">
+                    Bills PKR {regPricing.final.toLocaleString()} after {regPricing.discount}% off
+                  </div>
+                )}
+              </div>
+              <div className="flex flex-wrap items-center gap-x-5">
+                <SettingForm settingKey="registration_price" current={regPricing.price} suffix="PKR" min={0} max={10000000} />
+                <SettingForm settingKey="registration_discount" current={regPricing.discount} suffix="% off" min={0} max={90} />
+              </div>
+            </div>
             {planRows.map((p) => (
               <div key={p.key} className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4 last:border-0 last:pb-0">
                 <div>
@@ -122,7 +136,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
             <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
               <div>
                 <div className="text-[13px] font-semibold text-ink">Analytics add-on</div>
-                <div className="text-[11.5px] text-muted">Yearly price for customers &amp; Basic-tier partners</div>
+                <div className="text-[11.5px] text-muted">Yearly price for customers &amp; partners</div>
                 {addonPricing.discount > 0 && (
                   <div className="mt-0.5 text-[11px] font-medium text-(--st-green-fg)">
                     Bills PKR {addonPricing.final.toLocaleString()} after {addonPricing.discount}% off
@@ -186,7 +200,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
           }
           const rest = settings.filter((s) => !seen.has(s.key));
           if (rest.length) grouped.push({ title: "Other", match: () => true, rows: rest });
-          const planLabel: Record<string, string> = { basic: PLANS.BASIC.label, pro: PLANS.PRO.label, custom: PLANS.CUSTOM.label };
+          const planLabel: Record<string, string> = Object.fromEntries((Object.keys(PLANS) as PlanKey[]).map((k) => [k.toLowerCase(), PLANS[k].label]));
           const labelFor = (k: string) => {
             if (k.startsWith("plan_price_") || k.startsWith("plan_discount_")) {
               const t = k.split("_").pop()!;
