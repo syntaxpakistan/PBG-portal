@@ -127,7 +127,7 @@ export function Navbar() {
             )}
           />
           <Link href="/" className="relative z-10 flex items-center" aria-label="Pakistan Biotechnology Gateway home">
-            <Image src="/brand/pbg-logo-dark.webp" alt="Pakistan Biotechnology Gateway" width={1024} height={334} priority className="h-14 w-auto" />
+            <Image src="/brand/pbg-logo-dark.webp" alt="Pakistan Biotechnology Gateway" width={1024} height={334} priority className="h-10 w-auto sm:h-14" />
           </Link>
 
           <ul className="relative z-10 hidden items-center gap-0.5 xl:flex">
@@ -184,17 +184,17 @@ export function Navbar() {
           <div className="relative z-10 flex items-center gap-2.5">
             <ThemeToggle onDark />
             {!sessionReady ? (
-              <span className="hidden h-9 w-24 rounded-full sm:inline-flex" aria-hidden />
+              <span className="hidden h-9 w-24 rounded-full md:inline-flex" aria-hidden />
             ) : portal ? (
-              <Link href={portal} className="btn-secondary hidden !px-4 !py-2 text-[12.5px] sm:inline-flex">
+              <Link href={portal} className="btn-secondary hidden !px-4 !py-2 text-[12.5px] md:inline-flex">
                 Open portal
               </Link>
             ) : (
               <>
-                <Link href="/login" className="btn-ghost on-dark hidden !px-4 !py-2 text-[12.5px] sm:inline-flex">
+                <Link href="/login" className="btn-ghost on-dark hidden !px-4 !py-2 text-[12.5px] md:inline-flex">
                   Sign in
                 </Link>
-                <Link href="/biogateway" className="btn-secondary hidden !px-4 !py-2 text-[12.5px] sm:inline-flex">
+                <Link href="/biogateway" className="btn-secondary hidden !px-4 !py-2 text-[12.5px] md:inline-flex">
                   Join the Gateway
                 </Link>
               </>

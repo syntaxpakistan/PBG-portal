@@ -1,6 +1,6 @@
 export const instant = false
 
-import { LayoutDashboard, Inbox, FolderKanban, UserRound, TestTubes, Boxes, Wallet, BarChart3, Calculator, Flag, KeyRound } from "lucide-react";
+import { LayoutDashboard, Inbox, FolderKanban, UserRound, TestTubes, Boxes, Wallet, BarChart3, Calculator, Flag, KeyRound, ShoppingBag } from "lucide-react";
 import { PortalShell } from "@/components/portal/shell";
 import { requireRole } from "@/lib/session";
 import { getPartnerAccess } from "@/lib/entitlements";
@@ -14,6 +14,7 @@ const items = [
   { href: "/lab/services", label: "Service catalog", icon: <TestTubes className="size-4" /> },
   { href: "/lab/calculator", label: "Coverage calc", icon: <Calculator className="size-4" /> },
   { href: "/lab/supplies", label: "Supplies", icon: <Boxes className="size-4" /> },
+  { href: "/lab/enquiries", label: "My orders", icon: <ShoppingBag className="size-4" /> },
   { href: "/lab/analytics", label: "Analytics", icon: <BarChart3 className="size-4" /> },
   { href: "/lab/complaints", label: "Complaints", icon: <Flag className="size-4" /> },
   { href: "/lab/billing", label: "Billing", icon: <Wallet className="size-4" /> },
