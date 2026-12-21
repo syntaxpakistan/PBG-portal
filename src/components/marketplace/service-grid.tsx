@@ -64,7 +64,7 @@ export function ServiceGrid({ services, mode }: { services: ServiceCardData[]; m
                 <div className="min-w-0">
                   <p className="flex items-center gap-1.5 truncate text-[12px] text-muted">
                     <BadgeCheck className="size-3.5 shrink-0 text-green" />
-                    <Link href={`/registry/${s.provider.id}`} className="truncate font-medium text-body hover:text-ink hover:underline">
+                    <Link href={`/partners/${s.provider.id}`} className="truncate font-medium text-body hover:text-ink hover:underline">
                       {s.provider.orgName}
                     </Link>
                     <span>· {s.provider.city}</span>

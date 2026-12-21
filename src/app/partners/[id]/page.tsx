@@ -30,8 +30,8 @@ export default async function ProviderDetailPage({ params }: { params: Promise<{
       <Navbar />
       <section className="bg-navy pb-12 pt-32">
         <div className="mx-auto max-w-5xl px-6">
-          <Link href="/registry" className="inline-flex items-center gap-1.5 text-[12.5px] text-[#9fb9cd] hover:text-white">
-            <ArrowLeft className="size-3.5" /> National registry
+          <Link href="/partners" className="inline-flex items-center gap-1.5 text-[12.5px] text-[#9fb9cd] hover:text-white">
+            <ArrowLeft className="size-3.5" /> Partner network
           </Link>
           <div className="mt-5 flex flex-wrap items-start justify-between gap-4">
             <div className="flex items-center gap-4">

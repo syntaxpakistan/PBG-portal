@@ -96,7 +96,7 @@ const EXCHANGE: ExchangeCard[] = [
   { icon: Dna, title: "Sequencing services", desc: "WGS, amplicons, targeted panels, Sanger, matched to declared instrument capacity.", href: "/services/sequencing", cta: "Explore sequencing" },
   { icon: Cpu, title: "Bioinformatics", desc: "Downstream analysis, annotation and reporting as priced, optional add-ons.", href: "/services/bioinformatics", cta: "Explore bioinformatics" },
   { icon: FlaskConical, title: "Supplies catalogue", desc: "Reagents, kits, media, plasticware and equipment from national suppliers.", href: "/marketplace", cta: "Browse supplies" },
-  { icon: Building2, title: "Facility registry", desc: "Browse verified laboratories and suppliers by capability, city and accreditation.", href: "/registry", cta: "Open the registry" },
+  { icon: Building2, title: "Partner network", desc: "Browse verified laboratories and suppliers by capability, city and accreditation.", href: "/partners", cta: "Browse partners" },
 ];
 
 const EXCHANGE_EXTRA: ExchangeCard[] = [
@@ -313,8 +313,8 @@ export function Landing({ pricing, registration }: { pricing: Record<PlanKey, { 
                 <span className="btn-wrap">
                   <Link href="/marketplace" className="btn-white">Open the marketplace</Link>
                 </span>
-                <Link href="/registry" className="group inline-flex items-center gap-2 text-[14px] font-medium text-white/90 hover:text-white">
-                  See the verified network <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
+                <Link href="/partners" className="group inline-flex items-center gap-2 text-[14px] font-medium text-white/90 hover:text-white">
+                  See the partner network <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
                 </Link>
               </div>
             </div>

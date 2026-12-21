@@ -1136,7 +1136,7 @@ export async function saveService(formData: FormData) {
     "/admin/moderation"
   );
   revalidatePath("/lab/services");
-  revalidatePath("/registry");
+  revalidatePath("/partners");
 }
 
 export async function setServiceActive(id: string, active: boolean) {
@@ -1145,7 +1145,7 @@ export async function setServiceActive(id: string, active: boolean) {
   const profile = await prisma.providerProfile.findUniqueOrThrow({ where: { userId: session.user.id } });
   await prisma.serviceListing.update({ where: { id, providerId: profile.id }, data: { active } });
   revalidatePath("/lab/services");
-  revalidatePath("/registry");
+  revalidatePath("/partners");
 }
 
 export async function deleteService(id: string) {
@@ -1154,7 +1154,7 @@ export async function deleteService(id: string) {
   const profile = await prisma.providerProfile.findUniqueOrThrow({ where: { userId: session.user.id } });
   await prisma.serviceListing.delete({ where: { id, providerId: profile.id } });
   revalidatePath("/lab/services");
-  revalidatePath("/registry");
+  revalidatePath("/partners");
 }
 
 // ---------- milestones (partial invoicing) ----------

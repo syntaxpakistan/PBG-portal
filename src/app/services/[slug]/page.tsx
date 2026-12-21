@@ -57,7 +57,7 @@ export default async function ServiceCategoryPage({ params }: { params: Promise<
               <span className="btn-wrap">
                 <Link href="/biogateway" className="btn-white">Request a quote</Link>
               </span>
-              <Link href="/registry" className="group inline-flex items-center gap-2 text-[14px] font-medium text-white/90 hover:text-white">
+              <Link href="/partners" className="group inline-flex items-center gap-2 text-[14px] font-medium text-white/90 hover:text-white">
                 Find a provider <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
               </Link>
             </div>

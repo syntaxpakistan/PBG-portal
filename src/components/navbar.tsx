@@ -21,7 +21,6 @@ const LINKS = [
   { label: "Marketplace", href: "/marketplace" },
   { label: "Partners", href: "/partners" },
   { label: "Pricing", href: "/#pricing" },
-  { label: "Verified network", href: "/registry" },
 ];
 
 const SERVICE_SUBLINKS = [
