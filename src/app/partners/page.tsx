@@ -7,7 +7,12 @@ import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
 import { FlaskConical, MapPin, Cpu, TestTubes, BadgeCheck, Star, Sparkles, Boxes } from "lucide-react";
 
-export const metadata = { title: "Verified Lab & Supplier Partners, Pakistan Biotechnology Gateway" };
+export const metadata = {
+  title: "Verified Lab & Supplier Partners",
+  description:
+    "Browse Pakistan Biotechnology Gateway's verified partner network — reviewed sequencing laboratories, bioinformatics providers and biotech suppliers searchable by capability, city and category.",
+  alternates: { canonical: "/partners" },
+};
 
 const isFeatured = (sub: { plan: string; status: string; expiresAt: Date | null } | null | undefined) =>
   !!sub && sub.status === "ACTIVE" && sub.plan === "BASIC";
@@ -115,7 +120,7 @@ export default async function PartnersPage({ searchParams }: { searchParams: Pro
               {filteredSuppliers.map((s) => {
                 const featured = isFeatured(s.user.subscription);
                 return (
-                  <Link key={s.id} href={`/suppliers/${s.id}`} className="card card-hover block p-6">
+                  <Link key={s.id} href={`/suppliers/${s.slug ?? s.id}`} className="card card-hover block p-6">
                     <div className="flex items-start justify-between">
                       <div className="flex items-center gap-3">
                         <span className="grid size-11 place-items-center rounded-xl bg-navy text-yellow">
@@ -165,7 +170,7 @@ export default async function PartnersPage({ searchParams }: { searchParams: Pro
             const avg = p.reviews.length ? p.reviews.reduce((n, r) => n + r.rating, 0) / p.reviews.length : null;
             const featured = isFeatured(p.user.subscription);
             return (
-            <Link key={p.id} href={`/partners/${p.id}`} className="card card-hover block p-6">
+            <Link key={p.id} href={`/partners/${p.slug ?? p.id}`} className="card card-hover block p-6">
               <div className="flex items-start justify-between">
                 <div className="flex items-center gap-3">
                   <span className="grid size-11 place-items-center rounded-xl bg-navy text-yellow">

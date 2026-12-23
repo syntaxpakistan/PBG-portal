@@ -1,7 +1,7 @@
 export const instant = false
 
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
@@ -9,10 +9,21 @@ import { BadgeCheck, MapPin, Globe, Boxes, FileText, ExternalLink } from "lucide
 import { ProductImage } from "@/components/marketplace/product-image";
 import { pkr } from "@/lib/constants";
 
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const supplier = await prisma.supplierProfile.findFirst({ where: { OR: [{ slug: id }, { id }] }, select: { orgName: true, city: true, status: true, categories: true, slug: true } });
+  if (!supplier || supplier.status !== "APPROVED") return { title: "Supplier" };
+  return {
+    title: `${supplier.orgName}, ${supplier.city}`,
+    description: `Gateway-verified biotech supplier in ${supplier.city}, Pakistan — ${supplier.categories}. Browse their catalogue on Pakistan Biotechnology Gateway.`,
+    alternates: { canonical: `/suppliers/${supplier.slug ?? id}` },
+  };
+}
+
 export default async function SupplierStorefrontPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const supplier = await prisma.supplierProfile.findUnique({
-    where: { id },
+  const supplier = await prisma.supplierProfile.findFirst({
+    where: { OR: [{ slug: id }, { id }] },
     include: {
       products: {
         where: { active: true, moderation: "APPROVED" },
@@ -21,6 +32,7 @@ export default async function SupplierStorefrontPage({ params }: { params: Promi
     },
   });
   if (!supplier || supplier.status !== "APPROVED") notFound();
+  if (supplier.slug && supplier.slug !== id) permanentRedirect(`/suppliers/${supplier.slug}`);
 
   return (
     <main className="min-h-screen bg-paper">

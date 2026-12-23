@@ -10,9 +10,10 @@ import {
 import { PANELS } from "./data";
 
 export const metadata = {
-  title: "Services, Pakistan Biotechnology Gateway",
+  title: "Services",
   description:
     "Molecular biology, sequencing and bioinformatics services from verified laboratories across Pakistan, request a quote and compare offers.",
+  alternates: { canonical: "/services" },
 };
 
 

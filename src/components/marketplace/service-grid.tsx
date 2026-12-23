@@ -13,7 +13,7 @@ export type ServiceCardData = {
   unit: string | null;
   turnaroundDays: number | null;
   priceLabel: string; // "PKR 95,000 /sample" | "Members-only price" | "Request a quote"
-  provider: { id: string; orgName: string; city: string; rating: number | null };
+  provider: { id: string; slug: string | null; orgName: string; city: string; rating: number | null };
 };
 
 // Science Exchange cart model: tick services → one RFQ fans out to all selected labs as sealed invites
@@ -64,7 +64,7 @@ export function ServiceGrid({ services, mode }: { services: ServiceCardData[]; m
                 <div className="min-w-0">
                   <p className="flex items-center gap-1.5 truncate text-[12px] text-muted">
                     <BadgeCheck className="size-3.5 shrink-0 text-green" />
-                    <Link href={`/partners/${s.provider.id}`} className="truncate font-medium text-body hover:text-ink hover:underline">
+                    <Link href={`/partners/${s.provider.slug ?? s.provider.id}`} className="truncate font-medium text-body hover:text-ink hover:underline">
                       {s.provider.orgName}
                     </Link>
                     <span>· {s.provider.city}</span>

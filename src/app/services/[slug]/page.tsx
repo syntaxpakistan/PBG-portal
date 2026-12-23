@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const panel = panelBySlug(slug);
   if (!panel) return {};
   return {
-    title: `${panel.title}, Pakistan Biotechnology Gateway`,
+    title: panel.title,
     description: panel.intro,
   };
 }

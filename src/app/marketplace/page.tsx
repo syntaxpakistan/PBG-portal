@@ -12,8 +12,9 @@ import { BadgeCheck, FlaskConical, Boxes, Search } from "lucide-react";
 import { pkr } from "@/lib/constants";
 
 export const metadata = {
-  title: "Marketplace, Pakistan Biotechnology Gateway",
+  title: "Marketplace",
   description: "Browse sequencing & bioinformatics services and indigenous lab supplies from Gateway-verified providers.",
+  alternates: { canonical: "/marketplace" },
 };
 
 function priceLabel(vis: string, priceFrom: number | null, unit: string | null, isCustomer: boolean): string {
@@ -39,7 +40,7 @@ export default async function MarketplacePage({ searchParams }: { searchParams: 
           ...(q ? { OR: [{ name: { contains: q } }, { category: { contains: q } }, { platform: { contains: q } }, { provider: { orgName: { contains: q } } }] } : {}),
         },
         include: {
-          provider: { select: { id: true, orgName: true, city: true, reviews: { select: { rating: true } } } },
+          provider: { select: { id: true, slug: true, orgName: true, city: true, reviews: { select: { rating: true } } } },
         },
         orderBy: { createdAt: "desc" },
       })
@@ -56,6 +57,7 @@ export default async function MarketplacePage({ searchParams }: { searchParams: 
     priceLabel: priceLabel(s.priceVisibility, s.priceFrom, s.unit, isCustomer),
     provider: {
       id: s.provider.id,
+      slug: s.provider.slug,
       orgName: s.provider.orgName,
       city: s.provider.city,
       rating: s.provider.reviews.length ? s.provider.reviews.reduce((n, r) => n + r.rating, 0) / s.provider.reviews.length : null,

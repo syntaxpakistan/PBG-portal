@@ -127,6 +127,7 @@ enum VerificationStatus {
 model ProviderProfile {
   id                String             @id @default(cuid())
   orgNo             String             @unique // LAB-0001 — public account number
+  slug              String?            @unique // cas-ngs — pretty profile URL, subdomain-ready
   userId            String             @unique
   user              User               @relation(fields: [userId], references: [id], onDelete: Cascade)
   orgName           String
@@ -188,6 +189,7 @@ model ServiceListing {
 model SupplierProfile {
   id              String             @id @default(cuid())
   orgNo           String             @unique // SUP-0001 — public account number
+  slug            String?            @unique // pretty storefront URL, subdomain-ready
   userId          String             @unique
   user            User               @relation(fields: [userId], references: [id], onDelete: Cascade)
   orgName         String

@@ -1,27 +1,47 @@
 export const instant = false
 
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
 import { FlaskConical, MapPin, Cpu, BadgeCheck, Star, Globe, UserRound, Award, ArrowLeft } from "lucide-react";
 import { pkr } from "@/lib/constants";
 import { getSession } from "@/lib/session";
+import { CasNgsCalculator } from "@/components/partners/cas-ngs-calculator";
+
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const p = await prisma.providerProfile.findFirst({ where: { OR: [{ slug: id }, { id }] }, select: { orgName: true, city: true, status: true, serviceCategories: true, platforms: true, slug: true } });
+  if (!p || p.status !== "APPROVED") return { title: "Partner" };
+  return {
+    title: `${p.orgName}, ${p.city}`,
+    description: `Gateway-verified laboratory in ${p.city}, Pakistan — ${p.serviceCategories} on ${p.platforms}. View capabilities and listed services on Pakistan Biotechnology Gateway.`,
+    alternates: { canonical: `/partners/${p.slug ?? id}` },
+  };
+}
 
 export default async function ProviderDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const session = await getSession();
   const isCustomer = (session?.user as { role?: string } | undefined)?.role === "CUSTOMER";
-  const p = await prisma.providerProfile.findUnique({
-    where: { id },
+  const p = await prisma.providerProfile.findFirst({
+    where: { OR: [{ slug: id }, { id }] },
     include: {
       services: { where: { active: true, moderation: "APPROVED" }, orderBy: { createdAt: "asc" } },
       reviews: { include: { customer: { select: { name: true } } }, orderBy: { createdAt: "desc" }, take: 10 },
       _count: { select: { projects: true, quotes: true } },
     },
   });
-  if (!p || p.status !== "APPROVED") notFound();
+  // a supplier slug landing here (incl. via <slug>.domain subdomain) forwards to their storefront
+  if (!p) {
+    const s = await prisma.supplierProfile.findFirst({ where: { slug: id, status: "APPROVED" }, select: { slug: true } });
+    if (s) permanentRedirect(`/suppliers/${s.slug}`);
+    notFound();
+  }
+  if (p.status !== "APPROVED") notFound();
+  // pretty URL is canonical — /partners/<cuid> forwards to /partners/<slug>
+  if (p.slug && p.slug !== id) permanentRedirect(`/partners/${p.slug}`);
 
   const avg = p.reviews.length ? p.reviews.reduce((n, r) => n + r.rating, 0) / p.reviews.length : null;
 
@@ -64,6 +84,9 @@ export default async function ProviderDetailPage({ params }: { params: Promise<{
                 <p className="mt-2 text-[13.5px] leading-relaxed text-body">{p.bio}</p>
               </div>
             )}
+
+            {/* CAS-NGS-only: their PromethION budget estimator lives on their profile */}
+            {p.slug === "cas-ngs" && <CasNgsCalculator providerId={p.id} />}
 
             {/* service catalog */}
             <div className="card overflow-hidden">

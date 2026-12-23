@@ -8,7 +8,7 @@ import { SubmitButton } from "./submit-button";
 const input =
   "w-full rounded-lg border border-line bg-surface px-3.5 py-2.5 text-[14px] text-ink outline-none transition-colors focus:border-navy-3";
 
-export default async function NewRfqPage({ searchParams }: { searchParams: Promise<{ invite?: string; cat?: string; title?: string; analysis?: string; organism?: string; samples?: string; sampleType?: string; output?: string }> }) {
+export default async function NewRfqPage({ searchParams }: { searchParams: Promise<{ invite?: string; cat?: string; title?: string; analysis?: string; organism?: string; samples?: string; sampleType?: string; output?: string; budgetHint?: string }> }) {
   const sp = await searchParams;
   const invitedIds = new Set((sp.invite ?? "").split(",").filter(Boolean));
   const providers = await prisma.providerProfile.findMany({
@@ -66,7 +66,7 @@ export default async function NewRfqPage({ searchParams }: { searchParams: Promi
           </div>
           <div>
             <label className="mb-1.5 block text-[12.5px] font-medium text-ink">Budget hint (optional)</label>
-            <input name="budgetHint" className={input} placeholder="e.g. PKR 350k–450k" />
+            <input name="budgetHint" className={input} defaultValue={sp.budgetHint ?? ""} placeholder="e.g. PKR 350k–450k" />
           </div>
         </div>
         <div>

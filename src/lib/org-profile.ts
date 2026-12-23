@@ -6,6 +6,7 @@ import type { Plan } from "@prisma/client";
 import { normalizeUrl } from "@/lib/utils";
 import { notifyAllAdmins } from "@/lib/notify";
 import { nextRef } from "@/lib/refs";
+import { uniqueOrgSlug } from "@/lib/slug";
 
 /**
  * Internal org-profile creator — NOT a "use server" module.
@@ -46,6 +47,7 @@ export async function createOrgProfileFor(input: OrgProfileInput) {
     await prisma.providerProfile.create({
       data: {
         orgNo: await nextRef("LAB"),
+        slug: await uniqueOrgSlug(input.orgName, "provider"),
         userId: input.userId,
         orgName: input.orgName,
         city: input.city,
@@ -91,6 +93,7 @@ export async function createOrgProfileFor(input: OrgProfileInput) {
     await prisma.supplierProfile.create({
       data: {
         orgNo: await nextRef("SUP"),
+        slug: await uniqueOrgSlug(input.orgName, "supplier"),
         userId: input.userId,
         orgName: input.orgName,
         city: input.city,

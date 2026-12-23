@@ -26,7 +26,7 @@ export default async function MarketplacePage({ searchParams }: { searchParams: 
           ...(cat ? { category: cat } : {}),
           ...(q ? { OR: [{ name: { contains: q } }, { category: { contains: q } }, { platform: { contains: q } }, { provider: { orgName: { contains: q } } }] } : {}),
         },
-        include: { provider: { select: { id: true, orgName: true, city: true, reviews: { select: { rating: true } } } } },
+        include: { provider: { select: { id: true, slug: true, orgName: true, city: true, reviews: { select: { rating: true } } } } },
         orderBy: { createdAt: "desc" },
       })
     : [];
@@ -41,6 +41,7 @@ export default async function MarketplacePage({ searchParams }: { searchParams: 
     priceLabel: s.priceFrom == null || s.priceVisibility === "QUOTE_ONLY" ? "Request a quote" : `${pkr(s.priceFrom)}${s.unit ? ` ${s.unit}` : ""}`,
     provider: {
       id: s.provider.id,
+      slug: s.provider.slug,
       orgName: s.provider.orgName,
       city: s.provider.city,
       rating: s.provider.reviews.length ? s.provider.reviews.reduce((n, r) => n + r.rating, 0) / s.provider.reviews.length : null,
