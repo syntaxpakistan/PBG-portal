@@ -460,6 +460,23 @@ body {
   border-color: var(--color-line-strong);
 }
 
+/* CAS-NGS branded calculator keeps a fixed light theme in both site modes —
+   re-declares the themed vars so card/text/btn utilities resolve to light values */
+.cas-ngs-light {
+  color-scheme: light;
+  --color-paper: #fbfcff;
+  --color-paper-2: #f4f7ff;
+  --color-ink: #161f24;
+  --color-body: #4a4a4a;
+  --color-muted: #7a8794;
+  --color-line: #e3eaf3;
+  --color-line-strong: #c5d2e1;
+  --color-surface: #ffffff;
+  --color-surface-2: #f8fafd;
+  --st-blue-bg: #e7f4fd;
+  --st-blue-fg: #0e5a9d;
+}
+
 /* ---------- slim scrollbar for scrollable panels ---------- */
 .scroll-slim {
   scrollbar-width: thin;

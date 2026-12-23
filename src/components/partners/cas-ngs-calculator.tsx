@@ -24,8 +24,8 @@ type Estimate = {
 const fmt = (n: number) => n.toLocaleString("en-PK", { maximumFractionDigits: 2 });
 
 const fieldCls =
-  "w-full rounded-lg border border-[#b8ccc6] bg-white px-3 py-2.5 text-[13.5px] text-[#123b36] outline-none transition-colors focus:border-[#146f60]";
-const labelCls = "mb-1.5 block text-[12.5px] font-semibold text-[#123b36]";
+  "w-full rounded-lg border border-[#b8ccc6] bg-white px-3.5 py-3 text-[13.5px] text-[#123b36] outline-none transition-colors focus:border-[#146f60]";
+const labelCls = "mb-2 block text-[12.5px] font-semibold text-[#123b36]";
 
 export function CasNgsCalculator({ providerId }: { providerId: string }) {
   const [samples, setSamples] = useState("1000");
@@ -99,10 +99,10 @@ export function CasNgsCalculator({ providerId }: { providerId: string }) {
     : "/dashboard/rfqs/new";
 
   return (
-    <div className="card overflow-hidden">
+    <div className="cas-ngs-light card overflow-hidden">
       {/* CAS-NGS branded header */}
-      <div className="border-b border-line bg-[#f2f6f5] px-6 py-4">
-        <div className="flex items-center gap-3">
+      <div className="border-b border-line bg-[#f2f6f5] px-6 py-5 sm:px-8">
+        <div className="flex items-center gap-3.5">
           <span className="grid size-10 place-items-center rounded-xl bg-[#123b36] text-[13px] font-extrabold tracking-tight text-white">NGS</span>
           <div>
             <h2 className="text-[15px] font-semibold text-ink">Human genome sequencing calculator</h2>
@@ -111,10 +111,10 @@ export function CasNgsCalculator({ providerId }: { providerId: string }) {
         </div>
       </div>
 
-      <div className="grid gap-6 p-6 lg:grid-cols-2">
+      <div className="grid gap-8 p-6 sm:p-8 lg:grid-cols-2">
         {/* inputs */}
-        <div className="space-y-4">
-          <div className="grid grid-cols-2 gap-4">
+        <div className="space-y-6">
+          <div className="grid grid-cols-2 gap-x-4 gap-y-5">
             <div>
               <label className={labelCls}>Number of samples</label>
               <input type="number" min={1} max={100000} step={1} value={samples} onChange={(e) => setSamples(e.target.value)} className={fieldCls} />
@@ -131,7 +131,7 @@ export function CasNgsCalculator({ providerId }: { providerId: string }) {
                 <option value="rbk">Rapid barcoding</option>
                 <option value="nbk">Native barcoding</option>
               </select>
-              <p className="mt-1 text-[11px] text-muted">PCR-free native DNA workflows.</p>
+              <p className="mt-1.5 text-[11px] text-muted">PCR-free native DNA workflows.</p>
             </div>
             <div>
               <label className={labelCls}>Expected flow cell yield</label>
@@ -144,35 +144,35 @@ export function CasNgsCalculator({ providerId }: { providerId: string }) {
               <select value={extra} onChange={(e) => setExtra(e.target.value)} className={fieldCls}>
                 {[0, 10, 20, 30, 40].map((x) => <option key={x} value={x}>{x}%</option>)}
               </select>
-              <p className="mt-1 text-[11px] text-muted">Reserve for filtering and barcode-balance variability.</p>
+              <p className="mt-1.5 text-[11px] text-muted">Reserve for filtering and barcode-balance variability.</p>
             </div>
             <div>
               <label className={labelCls}>Reference genome size</label>
               <input value="3.1 Gb (human)" readOnly className={`${fieldCls} cursor-not-allowed bg-paper-2 text-muted`} />
             </div>
           </div>
-          <div className="space-y-2.5 border-t border-line pt-4">
+          <div className="space-y-3.5 border-t border-line pt-5">
             <p className={labelCls}>Services included</p>
-            <label className="flex cursor-pointer items-start gap-2.5 text-[13px] text-ink">
+            <label className="flex cursor-pointer items-start gap-3 text-[13px] text-ink">
               <input type="checkbox" checked={extraction} onChange={(e) => setExtraction(e.target.checked)} className="mt-0.5 accent-[#146f60]" />
-              <span>HMW DNA extraction &amp; QC<span className="block text-[11.5px] text-muted">Uncheck if sequencing-ready DNA will be supplied.</span></span>
+              <span>HMW DNA extraction &amp; QC<span className="mt-0.5 block text-[11.5px] text-muted">Uncheck if sequencing-ready DNA will be supplied.</span></span>
             </label>
-            <label className="flex cursor-pointer items-start gap-2.5 text-[13px] text-ink">
+            <label className="flex cursor-pointer items-start gap-3 text-[13px] text-ink">
               <input type="checkbox" checked={analysis} onChange={(e) => setAnalysis(e.target.checked)} className="mt-0.5 accent-[#146f60]" />
-              <span>Methylation profiling &amp; variant calling<span className="block text-[11.5px] text-muted">Research-grade analysis of native DNA, CpG 5mC and SNP/indel/SV discovery.</span></span>
+              <span>Methylation profiling &amp; variant calling<span className="mt-0.5 block text-[11.5px] text-muted">Research-grade analysis of native DNA, CpG 5mC and SNP/indel/SV discovery.</span></span>
             </label>
           </div>
         </div>
 
         {/* results */}
         <div>
-          <div className="rounded-xl bg-[#123b36] px-5 py-4 text-white">
+          <div className="rounded-xl bg-[#123b36] px-6 py-5 text-white">
             <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#8fd0bf]">Indicative project quotation</p>
-            <p className="mt-1.5 font-display text-[1.9rem] font-medium leading-none">{res ? `PKR ${fmt(res.total)}` : "—"}</p>
-            <p className="mt-1 text-[12.5px] text-[#a8c2d8]">{res ? `PKR ${fmt(res.perSample)}` : "—"} per sample</p>
+            <p className="mt-2 font-display text-[1.9rem] font-medium leading-none">{res ? `PKR ${fmt(res.total)}` : "—"}</p>
+            <p className="mt-1.5 text-[12.5px] text-[#a8c2d8]">{res ? `PKR ${fmt(res.perSample)}` : "—"} per sample</p>
           </div>
           {res && (
-            <dl className="mt-4 space-y-2 text-[12.5px]">
+            <dl className="mt-5 space-y-2.5 text-[12.5px]">
               <div className="flex justify-between"><dt className="text-muted">Target usable data / sample</dt><dd className="font-medium text-ink">{fmt(res.usable)} Gb</dd></div>
               <div className="flex justify-between"><dt className="text-muted">Planned data / sample</dt><dd className="font-medium text-ink">{fmt(res.planned)} Gb</dd></div>
               <div className="flex justify-between"><dt className="text-muted">Total planned data</dt><dd className="font-medium text-ink">{fmt(res.volume / 1000)} Tb</dd></div>
@@ -181,16 +181,16 @@ export function CasNgsCalculator({ providerId }: { providerId: string }) {
             </dl>
           )}
           {res && (
-            <p className="mt-3 rounded-lg bg-(--st-blue-bg) px-3 py-2 text-[11.5px] leading-snug text-(--st-blue-fg)">
+            <p className="mt-4 rounded-lg bg-(--st-blue-bg) px-3.5 py-2.5 text-[11.5px] leading-relaxed text-(--st-blue-fg)">
               {res.coverage < 20
                 ? `At ${res.coverage}×, results suit exploratory cohort research. Higher coverage (20–30×) improves individual-level variant and methylation confidence.`
                 : "Higher coverage supports more reliable individual-level research calls, but does not substitute for clinical validation."}
             </p>
           )}
-          <p className="mt-3 text-[11px] leading-snug text-muted">
+          <p className="mt-4 text-[11px] leading-relaxed text-muted">
             <strong>Budget estimate, not a binding quote.</strong> Subject to pilot results, DNA quality, final analysis scope and reagent availability.
           </p>
-          <div className="mt-4 flex flex-wrap gap-2">
+          <div className="mt-6 flex flex-wrap gap-2.5">
             <button type="button" onClick={copy} disabled={!res} className="btn-outline !px-3.5 !py-2 text-[12px] disabled:opacity-50">
               <Copy className="size-3.5" /> {copied ? "Copied" : "Copy estimate"}
             </button>
@@ -200,12 +200,12 @@ export function CasNgsCalculator({ providerId }: { providerId: string }) {
           </div>
           <Link
             href={rfqHref}
-            className={`mt-4 flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-[14px] font-semibold transition-colors ${res ? "bg-[#146f60] text-white hover:bg-[#0f5649]" : "pointer-events-none bg-paper-2 text-muted"}`}
+            className={`mt-5 flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3.5 text-[14px] font-semibold transition-colors ${res ? "bg-[#146f60] text-white hover:bg-[#0f5649]" : "pointer-events-none bg-paper-2 text-muted"}`}
           >
             <Send className="size-4" /> Submit RFQ with these specs
           </Link>
-          {status && <p className="mt-2 text-[11.5px] text-muted">{status}</p>}
-          <p className="mt-3 flex items-start gap-1.5 text-[11px] text-muted">
+          {status && <p className="mt-3 text-[11.5px] text-muted">{status}</p>}
+          <p className="mt-4 flex items-start gap-1.5 text-[11px] leading-relaxed text-muted">
             <Dna className="mt-0.5 size-3.5 shrink-0" /> Research use only, no sample or patient information is collected.
           </p>
         </div>

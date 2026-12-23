@@ -76,6 +76,9 @@ export default async function ProviderDetailPage({ params }: { params: Promise<{
       </section>
 
       <section className="mx-auto max-w-5xl px-6 py-10">
+        {/* CAS-NGS-only: their PromethION budget estimator spans full width */}
+        {p.slug === "cas-ngs" && <div className="mb-8"><CasNgsCalculator providerId={p.id} /></div>}
+
         <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
           <div className="space-y-6">
             {p.bio && (
@@ -84,9 +87,6 @@ export default async function ProviderDetailPage({ params }: { params: Promise<{
                 <p className="mt-2 text-[13.5px] leading-relaxed text-body">{p.bio}</p>
               </div>
             )}
-
-            {/* CAS-NGS-only: their PromethION budget estimator lives on their profile */}
-            {p.slug === "cas-ngs" && <CasNgsCalculator providerId={p.id} />}
 
             {/* service catalog */}
             <div className="card overflow-hidden">
