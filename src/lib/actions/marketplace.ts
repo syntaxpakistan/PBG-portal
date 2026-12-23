@@ -1047,9 +1047,13 @@ export async function markAllNotificationsRead() {
 
 // ---------- provider service catalog ----------
 
-export async function saveService(formData: FormData) {
+export async function saveService(
+  _prev: { error?: string } | null,
+  formData: FormData
+): Promise<{ error?: string } | null> {
   const session = await getSession();
   if (!session || session.user.role !== "PROVIDER") redirect("/login");
+  try {
   const profile = await prisma.providerProfile.findUniqueOrThrow({ where: { userId: session.user.id } });
   await assertPartnerActive(session.user.id);
 
@@ -1130,13 +1134,20 @@ export async function saveService(formData: FormData) {
       });
     }
   }
-  await notifyAllAdmins(
-    `Service listing awaiting approval: ${data.name}`,
-    `${profile.orgName} ${id ? "updated" : "listed"} "${data.name}" (${data.category}${data.priceFrom ? `, from PKR ${data.priceFrom}` : ""}). Review it in the moderation queue.`,
-    "/admin/moderation"
-  );
+  // listing already saved, a notification failure isn't fatal
+  try {
+    await notifyAllAdmins(
+      `Service listing awaiting approval: ${data.name}`,
+      `${profile.orgName} ${id ? "updated" : "listed"} "${data.name}" (${data.category}${data.priceFrom ? `, from PKR ${data.priceFrom}` : ""}). Review it in the moderation queue.`,
+      "/admin/moderation"
+    );
+  } catch { /* non-fatal */ }
+  } catch (e) {
+    return { error: e instanceof Error ? e.message : "Could not save the service." };
+  }
   revalidatePath("/lab/services");
   revalidatePath("/partners");
+  return null;
 }
 
 export async function setServiceActive(id: string, active: boolean) {

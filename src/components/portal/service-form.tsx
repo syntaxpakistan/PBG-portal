@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useActionState, useMemo, useState } from "react";
 import {
   SERVICE_CATALOG, CONSULT_TOPICS, PRICE_UNITS,
   findCategory, findService, visibleFields, buildListingName,
@@ -23,12 +23,13 @@ export function ServiceForm({
   label,
   platforms = [],
 }: {
-  action: (formData: FormData) => void | Promise<void>;
+  action: (prev: { error?: string } | null, formData: FormData) => Promise<{ error?: string } | null>;
   input: string;
   label: string;
   /** platforms the lab declared at onboarding, suggested in the instrument field */
   platforms?: string[];
 }) {
+  const [state, formAction] = useActionState(action, null);
   const [category, setCategory] = useState("");
   const [service, setService] = useState("");
   const [values, setValues] = useState<Record<string, string>>({});
@@ -102,7 +103,12 @@ export function ServiceForm({
   const sel = { required: true, className: input };
 
   return (
-    <form action={action} className="space-y-4">
+    <form action={formAction} className="space-y-4">
+      {state?.error && (
+        <div className="rounded-lg border border-(--st-red-bd) bg-(--st-red-bg) px-3.5 py-2.5 text-[12.5px] font-medium text-(--st-red-fg)">
+          {state.error}
+        </div>
+      )}
       <div>
         <label className={label}>Category *</label>
         <select name="category" value={category} onChange={(e) => onCategory(e.target.value)} {...sel}>
