@@ -24,8 +24,8 @@ type Estimate = {
 const fmt = (n: number) => n.toLocaleString("en-PK", { maximumFractionDigits: 2 });
 
 const fieldCls =
-  "w-full rounded-lg border border-[#b8ccc6] bg-white px-3.5 py-3 text-[13.5px] text-[#123b36] outline-none transition-colors focus:border-[#146f60]";
-const labelCls = "mb-2 block text-[12.5px] font-semibold text-[#123b36]";
+  "w-full rounded-lg border border-(--cn-field-bd) bg-(--cn-field-bg) px-3.5 py-3 text-[13.5px] text-(--cn-ink) outline-none transition-colors focus:border-[#146f60]";
+const labelCls = "mb-2 block text-[12.5px] font-semibold text-(--cn-ink)";
 
 export function CasNgsCalculator({ providerId }: { providerId: string }) {
   const [samples, setSamples] = useState("1000");
@@ -99,11 +99,11 @@ export function CasNgsCalculator({ providerId }: { providerId: string }) {
     : "/dashboard/rfqs/new";
 
   return (
-    <div className="cas-ngs-light card overflow-hidden">
+    <div className="cas-ngs-calc card overflow-hidden">
       {/* CAS-NGS branded header */}
-      <div className="border-b border-line bg-[#f2f6f5] px-6 py-5 sm:px-8">
+      <div className="border-b border-line bg-(--cn-head-bg) px-6 py-5 sm:px-8">
         <div className="flex items-center gap-3.5">
-          <span className="grid size-10 place-items-center rounded-xl bg-[#123b36] text-[13px] font-extrabold tracking-tight text-white">NGS</span>
+          <span className="grid size-10 place-items-center rounded-xl bg-(--cn-badge) text-[13px] font-extrabold tracking-tight text-white">NGS</span>
           <div>
             <h2 className="text-[15px] font-semibold text-ink">Human genome sequencing calculator</h2>
             <p className="text-[11.5px] text-muted">CAS-NGS · University of Agriculture, Faisalabad · Oxford Nanopore PromethION</p>

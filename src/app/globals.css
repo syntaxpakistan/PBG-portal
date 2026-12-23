@@ -460,21 +460,21 @@ body {
   border-color: var(--color-line-strong);
 }
 
-/* CAS-NGS branded calculator keeps a fixed light theme in both site modes —
-   re-declares the themed vars so card/text/btn utilities resolve to light values */
-.cas-ngs-light {
-  color-scheme: light;
-  --color-paper: #fbfcff;
-  --color-paper-2: #f4f7ff;
-  --color-ink: #161f24;
-  --color-body: #4a4a4a;
-  --color-muted: #7a8794;
-  --color-line: #e3eaf3;
-  --color-line-strong: #c5d2e1;
-  --color-surface: #ffffff;
-  --color-surface-2: #f8fafd;
-  --st-blue-bg: #e7f4fd;
-  --st-blue-fg: #0e5a9d;
+/* CAS-NGS branded calculator — green-tinted surfaces that follow the site theme */
+.cas-ngs-calc {
+  --cn-ink: #123b36;
+  --cn-field-bg: #ffffff;
+  --cn-field-bd: #b8ccc6;
+  --cn-head-bg: #f2f6f5;
+  --cn-badge: #123b36;
+}
+.dark .cas-ngs-calc {
+  color-scheme: dark;
+  --cn-ink: #b7e3d4;
+  --cn-field-bg: rgba(255, 255, 255, 0.06);
+  --cn-field-bd: #33544c;
+  --cn-head-bg: #0e2f2a;
+  --cn-badge: #2a6e5f;
 }
 
 /* ---------- slim scrollbar for scrollable panels ---------- */
