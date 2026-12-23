@@ -1,8 +1,14 @@
 export const instant = false
 
+import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import { forgotAction } from "@/lib/actions/auth-forms";
+
+export const metadata: Metadata = {
+  title: "Reset your password",
+  robots: { index: false, follow: false },
+};
 
 export default async function ForgotPasswordPage({ searchParams }: { searchParams: Promise<{ sent?: string }> }) {
   const { sent } = await searchParams;

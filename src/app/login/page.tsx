@@ -1,10 +1,16 @@
 export const instant = false
 
+import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import { TriangleAlert } from "lucide-react";
 import { loginAction } from "@/lib/actions/auth-forms";
 import { GoogleButton } from "@/components/google-button";
+
+export const metadata: Metadata = {
+  title: "Sign in",
+  robots: { index: false, follow: false },
+};
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const { error } = await searchParams;

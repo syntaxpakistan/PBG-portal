@@ -9,6 +9,11 @@ import { markAllNotificationsRead, markNotificationRead } from "@/lib/actions/ma
 import { SubmitButton } from "@/components/portal/submit-button";
 import { PushOptIn } from "@/components/portal/push-opt-in";
 
+export const metadata = {
+  title: "Notifications",
+  robots: { index: false, follow: false },
+};
+
 const HOME: Record<string, string> = { CUSTOMER: "/dashboard", PROVIDER: "/lab", SUPPLIER: "/supplier", ADMIN: "/admin" };
 
 export default async function NotificationsPage() {
