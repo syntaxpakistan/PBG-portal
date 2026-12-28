@@ -5,7 +5,7 @@ import Image from "next/image";
 import { prisma } from "@/lib/prisma";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
-import { FlaskConical, MapPin, Cpu, TestTubes, BadgeCheck, Star, Sparkles, Boxes } from "lucide-react";
+import { FlaskConical, MapPin, Cpu, TestTubes, BadgeCheck, Star, Sparkles, Boxes, Handshake } from "lucide-react";
 
 export const metadata = {
   title: "Verified Lab & Supplier Partners",
@@ -164,9 +164,10 @@ export default async function PartnersPage({ searchParams }: { searchParams: Pro
           </>
         ) : (
           <>
-        <p className="mb-5 text-[13px] text-muted">{filtered.length} verified facilit{filtered.length === 1 ? "y" : "ies"}</p>
-        <div className="grid gap-5 md:grid-cols-2">
-          {filtered.map((p) => {
+        {(() => {
+          const promoted = filtered.filter((p) => p.isPartner);
+          const network = filtered.filter((p) => !p.isPartner);
+          const card = (p: (typeof filtered)[number]) => {
             const avg = p.reviews.length ? p.reviews.reduce((n, r) => n + r.rating, 0) / p.reviews.length : null;
             const featured = isFeatured(p.user.subscription);
             return (
@@ -186,9 +187,14 @@ export default async function PartnersPage({ searchParams }: { searchParams: Pro
                   </div>
                 </div>
                 <div className="flex flex-col items-end gap-1.5">
+                  {p.isPartner && (
+                    <span className="flex items-center gap-1 rounded-full bg-yellow/15 px-2.5 py-1 text-[10.5px] font-semibold text-(--st-gold)">
+                      <Handshake className="size-3" /> Partner
+                    </span>
+                  )}
                   {featured && (
                     <span className="flex items-center gap-1 rounded-full bg-(--st-amber-bg) px-2.5 py-1 text-[10.5px] font-semibold text-(--st-amber-fg)">
-                      <Sparkles className="size-3" /> Featured partner
+                      <Sparkles className="size-3" /> Featured
                     </span>
                   )}
                   <span className="flex items-center gap-1 rounded-full border border-(--st-green-bd) bg-(--st-green-bg) px-2.5 py-1 text-[10.5px] font-semibold text-(--st-green-fg)">
@@ -210,11 +216,32 @@ export default async function PartnersPage({ searchParams }: { searchParams: Pro
               </div>
             </Link>
             );
-          })}
-          {filtered.length === 0 && (
-            <div className="card col-span-full p-14 text-center text-[14px] text-muted">No facilities match, widen your filters.</div>
-          )}
-        </div>
+          };
+
+          return (
+            <>
+              {promoted.length > 0 && (
+                <>
+                  <h2 className="mb-4 flex items-center gap-2 text-[15px] font-semibold text-ink">
+                    <Handshake className="size-4 text-navy" /> Partners
+                    <span className="text-[12px] font-normal text-muted">{promoted.length} — the Gateway&apos;s own featured labs</span>
+                  </h2>
+                  <div className="mb-10 grid gap-5 md:grid-cols-2">{promoted.map(card)}</div>
+                </>
+              )}
+              <h2 className="mb-4 flex items-center gap-2 text-[15px] font-semibold text-ink">
+                <FlaskConical className="size-4 text-navy" /> Labs network
+                <span className="text-[12px] font-normal text-muted">{network.length} verified facilit{network.length === 1 ? "y" : "ies"}</span>
+              </h2>
+              <div className="grid gap-5 md:grid-cols-2">
+                {network.map(card)}
+                {filtered.length === 0 && (
+                  <div className="card col-span-full p-14 text-center text-[14px] text-muted">No facilities match, widen your filters.</div>
+                )}
+              </div>
+            </>
+          );
+        })()}
           </>
         )}
         <p className="mt-8 text-[11.5px] text-muted">

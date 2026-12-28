@@ -5,7 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/session";
 import { PageHead, StatusBadge } from "@/components/portal/ui";
 import { SubscriptionCard } from "@/components/portal/subscription-card";
-import { updateProviderProfile } from "@/lib/actions/profiles";
+import { updateProviderProfile, updateProfileTabs } from "@/lib/actions/profiles";
 import { SubmitButton } from "@/components/portal/submit-button";
 
 const input = "w-full rounded-lg border border-line bg-surface px-3.5 py-2.5 text-[14px] text-ink outline-none focus:border-navy-3";
@@ -31,6 +31,11 @@ export default async function LabProfilePage() {
           <div>
             <label className={label}>Lab / facility name *</label>
             <input name="orgName" required defaultValue={profile.orgName} className={input} />
+          </div>
+          <div>
+            <label className={label}>Tagline</label>
+            <input name="tagline" defaultValue={profile.tagline ?? ""} className={input} placeholder="Building skills for next-generation genomics" />
+            <p className="mt-1 text-[11px] text-muted">One line shown under your name on the public profile.</p>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
@@ -80,6 +85,52 @@ export default async function LabProfilePage() {
             <textarea name="bio" rows={4} defaultValue={profile.bio ?? ""} className={input} />
           </div>
           <div className="rounded-xl border border-line bg-paper-2 p-4">
+            <h3 className="text-[13.5px] font-semibold text-ink">Public presence</h3>
+            <p className="mb-3 mt-0.5 text-[11.5px] text-muted">Shown in the contact card on your public profile and subdomain.</p>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label className={label}>Public phone</label>
+                <input name="publicPhone" type="tel" defaultValue={profile.publicPhone ?? ""} className={input} placeholder="+92 300 0000000" />
+              </div>
+              <div>
+                <label className={label}>Public email</label>
+                <input name="publicEmail" type="email" defaultValue={profile.publicEmail ?? ""} className={input} />
+              </div>
+            </div>
+            <div className="mt-4">
+              <label className={label}>Address</label>
+              <input name="address" defaultValue={profile.address ?? ""} className={input} placeholder="Building, campus, street…" />
+            </div>
+            <div className="mt-4 grid gap-4 sm:grid-cols-3">
+              <div>
+                <label className={label}>Facebook</label>
+                <input name="facebookUrl" defaultValue={profile.facebookUrl ?? ""} className={input} placeholder="facebook.com/…" />
+              </div>
+              <div>
+                <label className={label}>LinkedIn</label>
+                <input name="linkedinUrl" defaultValue={profile.linkedinUrl ?? ""} className={input} placeholder="linkedin.com/company/…" />
+              </div>
+              <div>
+                <label className={label}>X (Twitter)</label>
+                <input name="xUrl" defaultValue={profile.xUrl ?? ""} className={input} placeholder="x.com/…" />
+              </div>
+            </div>
+          </div>
+          <div className="rounded-xl border border-line bg-paper-2 p-4">
+            <h3 className="text-[13.5px] font-semibold text-ink">Branding</h3>
+            <p className="mb-3 mt-0.5 text-[11.5px] text-muted">Logo sits in your profile header, the cover image is the banner behind it.</p>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <span className="mb-1 block text-[11.5px] font-medium text-muted">Logo {profile.logoKey && <a href={`/api/files/${profile.logoKey}?inline=1`} target="_blank" rel="noopener noreferrer" className="text-blue hover:underline">(current)</a>}</span>
+                <input name="logo" type="file" accept="image/png,image/jpeg,image/webp" className="w-full text-[12px] text-muted file:mr-3 file:rounded-full file:border-0 file:bg-navy file:px-3.5 file:py-1.5 file:text-[11.5px] file:font-semibold file:text-yellow hover:file:bg-navy-2" />
+              </div>
+              <div>
+                <span className="mb-1 block text-[11.5px] font-medium text-muted">Cover banner {profile.coverKey && <a href={`/api/files/${profile.coverKey}?inline=1`} target="_blank" rel="noopener noreferrer" className="text-blue hover:underline">(current)</a>}</span>
+                <input name="cover" type="file" accept="image/png,image/jpeg,image/webp" className="w-full text-[12px] text-muted file:mr-3 file:rounded-full file:border-0 file:bg-navy file:px-3.5 file:py-1.5 file:text-[11.5px] file:font-semibold file:text-yellow hover:file:bg-navy-2" />
+              </div>
+            </div>
+          </div>
+          <div className="rounded-xl border border-line bg-paper-2 p-4">
             <h3 className="text-[13.5px] font-semibold text-ink">Payout bank account</h3>
             <p className="mb-3 mt-0.5 text-[11.5px] text-muted">Where Syntax settles your earnings, admin sees this when scheduling payouts.</p>
             <div className="grid gap-4 sm:grid-cols-3">
@@ -99,6 +150,36 @@ export default async function LabProfilePage() {
           </div>
           <SubmitButton className="btn-secondary !py-2.5">Save profile</SubmitButton>
         </form>
+
+        {profile.isPartner && (
+          <form action={updateProfileTabs} className="card mt-6 space-y-4 p-6">
+            <div>
+              <h3 className="text-[13.5px] font-semibold text-ink">Page sections</h3>
+              <p className="mt-0.5 text-[11.5px] text-muted">
+                Partner tabs on your public profile — sections show only when they have live content.
+                Expired posts hide automatically; delete them anytime from Posts &amp; events.
+              </p>
+            </div>
+            <div className="grid gap-2.5 sm:grid-cols-2">
+              {[
+                ["events", "Events — upcoming & past events"],
+                ["workshops", "Workshops — trainings you run"],
+                ["research", "Research — published papers"],
+                ["registration", "Registration — open sign-ups"],
+              ].map(([key, text]) => {
+                const cfg = (profile.tabs as Record<string, boolean> | null) ?? null;
+                const checked = cfg === null || cfg[key] === true;
+                return (
+                  <label key={key} className="flex cursor-pointer items-center gap-2.5 rounded-lg border border-line px-3.5 py-2.5 text-[13px] text-body hover:bg-paper-2">
+                    <input type="checkbox" name="tab" value={key} defaultChecked={checked} className="size-4 accent-navy" />
+                    {text}
+                  </label>
+                );
+              })}
+            </div>
+            <SubmitButton className="btn-secondary !py-2.5">Save sections</SubmitButton>
+          </form>
+        )}
       </div>
       <div className="space-y-5">
         <SubscriptionCard sub={profile.user.subscription} />

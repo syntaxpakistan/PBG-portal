@@ -44,6 +44,24 @@ export async function setProviderStatus(id: string, status: VerificationStatus, 
   revalidatePath("/admin/verification");
 }
 
+// promote/demote a lab to partner tier — partner profiles unlock posts, events,
+// workshops, research tabs and appear in the Partners section of the directory
+export async function setPartnerStatus(id: string, isPartner: boolean) {
+  const session = await requireAdmin();
+  const p = await prisma.providerProfile.update({ where: { id }, data: { isPartner } });
+  await audit(session.user.id, isPartner ? "PROVIDER_PROMOTED" : "PROVIDER_DEMOTED", "ProviderProfile", id);
+  await notify({
+    toUserId: p.userId,
+    subject: isPartner ? "Partner status granted" : "Partner status removed",
+    body: isPartner
+      ? `${p.orgName} is now a featured partner — events, workshops, research and announcements tabs are unlocked on your public page.`
+      : `${p.orgName} is no longer listed as a partner. Your lab page remains live in the Labs Network.`,
+    href: "/lab/profile",
+  });
+  revalidatePath("/admin/partners");
+  revalidatePath("/partners");
+}
+
 export async function setSupplierStatus(id: string, status: VerificationStatus, note?: string) {
   const session = await requireAdmin();
   const p = await prisma.supplierProfile.update({

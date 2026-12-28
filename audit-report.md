@@ -1,4 +1,4 @@
-# Security Audit Report — Pakistan Biotechnology Gateway (PBG-portal)
+d# Security Audit Report — Pakistan Biotechnology Gateway (PBG-portal)
 
 **Date:** 2026-12-08
 **Scope:** Full application — authentication, authorization, server actions, file upload/serving, API routes, headers, secrets, injection, XSS, rate limiting

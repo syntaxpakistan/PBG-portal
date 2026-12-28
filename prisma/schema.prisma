@@ -144,6 +144,19 @@ model ProviderProfile {
   status            VerificationStatus @default(PENDING)
   statusNote        String?
   verifiedAt        DateTime?
+  // showcase — richer public profile / subdomain site
+  tagline           String?
+  coverKey          String? // hero banner image
+  logoKey           String? // org logo
+  address           String?
+  publicEmail       String?
+  publicPhone       String?
+  facebookUrl       String?
+  linkedinUrl       String?
+  xUrl              String?
+  // partner tier — client-owned labs promoted via admin; unlocks posts/events/tabs
+  isPartner         Boolean            @default(false)
+  tabs              Json? // per-tab visibility {"events":true,...} — null = defaults
   // payout destination — Syntax settles partner earnings here
   bankTitle         String?
   bankName          String?
@@ -151,12 +164,13 @@ model ProviderProfile {
   createdAt         DateTime           @default(now())
   updatedAt         DateTime           @updatedAt
 
-  quotes   Quote[]
-  projects Project[]
-  services ServiceListing[]
-  declines RfqDecline[]
-  invites  RfqInvite[]
-  reviews  Review[]
+  quotes        Quote[]
+  projects      Project[]
+  services      ServiceListing[]
+  declines      RfqDecline[]
+  invites       RfqInvite[]
+  reviews       Review[]
+  posts         OrgPost[]
 }
 
 // provider storefront — structured, priced service catalog (Genohub-style)
@@ -977,4 +991,32 @@ model ExpenseFile {
   createdAt  DateTime     @default(now())
 
   @@index([entryId])
+}
+
+// partner-authored content — announcements, events, workshops, research papers.
+// one model powers the public profile's feed and each content tab (filtered by kind)
+model OrgPost {
+  id          String          @id @default(cuid())
+  provider    ProviderProfile @relation(fields: [providerId], references: [id], onDelete: Cascade)
+  providerId  String
+  kind        String          @default("announcement") // announcement | event | workshop | research
+  title       String
+  body        String?
+  imageKey    String? // poster/banner
+  ctaLabel    String?
+  ctaUrl      String?
+  // event & workshop extras
+  eventDate   DateTime?
+  venue       String?
+  regUrl      String? // external registration link (Google Form etc.)
+  regDeadline DateTime?
+  // research extras (links only for now)
+  authors     String?
+  journal     String?
+  paperUrl    String?
+  endsAt      DateTime? // hidden from the public profile after this date; null = ongoing
+  active      Boolean         @default(true)
+  createdAt   DateTime        @default(now())
+
+  @@index([providerId, active])
 }

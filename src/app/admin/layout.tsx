@@ -1,6 +1,6 @@
 export const instant = false
 
-import { LayoutDashboard, BadgeCheck, Users, Receipt, Flag, ScrollText, Store, Settings, CreditCard, FileText, FolderKanban, ShieldCheck, Landmark, Inbox, BarChart3, KeyRound, Wallet } from "lucide-react";
+import { LayoutDashboard, BadgeCheck, Users, Receipt, Flag, ScrollText, Store, Settings, CreditCard, FileText, FolderKanban, ShieldCheck, Landmark, Inbox, BarChart3, KeyRound, Wallet, Handshake } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { PortalShell } from "@/components/portal/shell";
 import { requireRole } from "@/lib/session";
@@ -11,6 +11,7 @@ const items = [
   { href: "/admin/verification", label: "Verification queue", icon: <BadgeCheck className="size-4" />, key: "verify" },
   { href: "/admin/moderation", label: "Moderation", icon: <ShieldCheck className="size-4" />, key: "moderation" },
   { href: "/admin/users", label: "Users & orgs", icon: <Users className="size-4" /> },
+  { href: "/admin/partners", label: "Partners", icon: <Handshake className="size-4" /> },
   { href: "/admin/subscriptions", label: "Subscriptions", icon: <CreditCard className="size-4" /> },
   { href: "/admin/finance", label: "Finance", icon: <Landmark className="size-4" />, key: "finance" },
   { href: "/admin/rfqs", label: "RFQs", icon: <FileText className="size-4" /> },

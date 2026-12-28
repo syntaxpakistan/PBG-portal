@@ -34,7 +34,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ key:
   const isAdmin = session?.user.role === "ADMIN";
 
   // check which entity owns this key
-  const [resultFile, message, enquiryMsg, rfq, payment, product, enquiry, expenseFile] = await Promise.all([
+  const [resultFile, message, enquiryMsg, rfq, payment, product, enquiry, expenseFile, profileAsset, orgPost] = await Promise.all([
     prisma.resultFile.findFirst({ where: { storageKey: key }, include: { project: true } }),
     prisma.message.findFirst({ where: { attachmentKey: key }, include: { project: true } }),
     prisma.enquiryMessage.findFirst({ where: { attachmentKey: key }, include: { enquiry: { include: { supplier: { select: { userId: true } } } } } }),
@@ -43,6 +43,8 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ key:
     prisma.product.findFirst({ where: { OR: [{ imageKey: key }, { datasheetKey: key }] }, include: { supplier: { select: { userId: true } } } }),
     prisma.enquiry.findFirst({ where: { quoteFileKey: key }, include: { supplier: { select: { userId: true } } } }),
     prisma.expenseFile.findFirst({ where: { storageKey: key } }),
+    prisma.providerProfile.findFirst({ where: { OR: [{ coverKey: key }, { logoKey: key }] } }),
+    prisma.orgPost.findFirst({ where: { imageKey: key } }),
   ]);
 
   let filename: string | null = null;
@@ -110,6 +112,10 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ key:
     if (!isAdmin && uid !== inv.billedUserId && uid !== issuerUid)
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     filename = `receipt-${inv.number}`;
+  } else if (profileAsset || orgPost) {
+    // public profile branding — covers, logos and announcement banners render on
+    // public partner pages, no auth required
+    filename = key;
   } else {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
