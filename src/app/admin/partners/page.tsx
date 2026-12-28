@@ -28,10 +28,15 @@ export default async function AdminPartnersPage() {
               <span className="rounded-full bg-yellow/15 px-2 py-0.5 text-[10.5px] font-semibold text-(--st-gold)">Partner</span>
             )}
           </div>
-          <div className="mt-0.5 flex items-center gap-2 text-[11.5px] text-muted">
+          <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11.5px] text-muted">
             <span className="font-mono">{p.orgNo}</span>
             <span className="flex items-center gap-1"><MapPin className="size-3" />{p.city}</span>
             <span>· {p._count.posts} posts · {p._count.services} services · {p._count.projects} projects</span>
+            {p.slug && (
+              <a href={`https://${p.slug}.biotechnologygateway.com`} target="_blank" rel="noreferrer" className="font-mono text-[11px] text-navy-3 hover:underline">
+                {p.slug}.biotechnologygateway.com ↗
+              </a>
+            )}
           </div>
         </div>
       </div>
