@@ -10,6 +10,7 @@ type Estimate = {
   yield: number;
   extra: number;
   kit: string;
+  genomeGb: number;
   extraction: boolean;
   analysis: boolean;
   usable: number;
@@ -33,6 +34,7 @@ export function CasNgsCalculator({ providerId }: { providerId: string }) {
   const [kit, setKit] = useState("rbk");
   const [yieldGb, setYieldGb] = useState("120");
   const [extra, setExtra] = useState("20");
+  const [genomeGb, setGenomeGb] = useState("3.1");
   const [extraction, setExtraction] = useState(true);
   const [analysis, setAnalysis] = useState(true);
   const [res, setRes] = useState<Estimate | null>(null);
@@ -50,7 +52,7 @@ export function CasNgsCalculator({ providerId }: { providerId: string }) {
       const r = await fetch("/api/estimate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ samples: n, coverage: Number(coverage), yield: Number(yieldGb), extra: Number(extra), kit, extraction, analysis }),
+        body: JSON.stringify({ samples: n, coverage: Number(coverage), yield: Number(yieldGb), extra: Number(extra), kit, genomeGb: Number(genomeGb), extraction, analysis }),
         signal: controller.current.signal,
       });
       if (!r.ok) throw new Error();
@@ -59,7 +61,7 @@ export function CasNgsCalculator({ providerId }: { providerId: string }) {
     } catch (e) {
       if ((e as Error).name !== "AbortError") { setRes(null); setStatus("Unable to calculate, check the inputs."); }
     }
-  }, [samples, coverage, kit, yieldGb, extra, extraction, analysis]);
+  }, [samples, coverage, kit, yieldGb, extra, genomeGb, extraction, analysis]);
 
   useEffect(() => {
     const t = setTimeout(calculate, 250);
@@ -70,7 +72,7 @@ export function CasNgsCalculator({ providerId }: { providerId: string }) {
     if (!res) return;
     const msg = [
       "CAS-NGS | Indicative sequencing quotation",
-      `${fmt(res.samples)} samples at ${res.coverage}× coverage`,
+      `${fmt(res.samples)} samples at ${res.coverage}× coverage, ${fmt(res.genomeGb)} Gb reference`,
       res.kit === "rbk" ? "Rapid barcoding" : "Native barcoding",
       `Expected yield: ${res.yield} Gb/flow cell; allowance: ${res.extra}%`,
       `Extraction & QC: ${res.extraction ? "Included" : "Not included"}`,
@@ -86,12 +88,11 @@ export function CasNgsCalculator({ providerId }: { providerId: string }) {
 
   const rfqHref = res
     ? `/dashboard/rfqs/new?${new URLSearchParams({
-        title: `Human genome sequencing, ${res.samples} samples at ${res.coverage}×`,
-        organism: "Homo sapiens",
+        title: `Whole-genome sequencing, ${res.samples} samples at ${res.coverage}×`,
         samples: String(res.samples),
         sampleType: "HMW gDNA",
         cat: "Long-read",
-        output: `Oxford Nanopore whole-genome sequencing, ${res.coverage}× mean coverage${res.analysis ? ", methylation profiling + variant calling" : ""}${res.extraction ? ", incl. HMW DNA extraction & QC" : ""} (${res.kit === "rbk" ? "rapid" : "native"} barcoding, ~${fmt(res.cells)} flow cells)`,
+        output: `Oxford Nanopore whole-genome sequencing (~${fmt(res.genomeGb)} Gb reference), ${res.coverage}× mean coverage${res.analysis ? ", methylation profiling + variant calling" : ""}${res.extraction ? ", incl. HMW DNA extraction & QC" : ""} (${res.kit === "rbk" ? "rapid" : "native"} barcoding, ~${fmt(res.cells)} flow cells)`,
         analysis: res.analysis ? "CpG methylation profiling, SNP/indel/SV calling" : "",
         budgetHint: `~PKR ${fmt(res.total)} (CAS-NGS calculator estimate)`,
         invite: providerId,
@@ -105,7 +106,7 @@ export function CasNgsCalculator({ providerId }: { providerId: string }) {
         <div className="flex items-center gap-3.5">
           <span className="grid size-10 place-items-center rounded-xl bg-(--cn-badge) text-[13px] font-extrabold tracking-tight text-white">NGS</span>
           <div>
-            <h2 className="text-[15px] font-semibold text-ink">Human genome sequencing calculator</h2>
+            <h2 className="text-[15px] font-semibold text-ink">Whole-genome sequencing calculator</h2>
             <p className="text-[11.5px] text-muted">CAS-NGS · University of Agriculture, Faisalabad · Oxford Nanopore PromethION</p>
           </div>
         </div>
@@ -147,8 +148,9 @@ export function CasNgsCalculator({ providerId }: { providerId: string }) {
               <p className="mt-1.5 text-[11px] text-muted">Reserve for filtering and barcode-balance variability.</p>
             </div>
             <div>
-              <label className={labelCls}>Reference genome size</label>
-              <input value="3.1 Gb (human)" readOnly className={`${fieldCls} cursor-not-allowed bg-paper-2 text-muted`} />
+              <label className={labelCls}>Reference genome size (Gb)</label>
+              <input type="number" min={0.001} max={50} step="any" value={genomeGb} onChange={(e) => setGenomeGb(e.target.value)} className={fieldCls} />
+              <p className="mt-1.5 text-[11px] text-muted">e.g. 3.1 human, ~0.005 bacteria, 15+ wheat — up to 50 Gb.</p>
             </div>
           </div>
           <div className="space-y-3.5 border-t border-line pt-5">
