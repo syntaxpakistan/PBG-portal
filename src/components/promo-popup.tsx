@@ -6,7 +6,6 @@ import Link from "next/link";
 import { X } from "lucide-react";
 import { GENOMEX_PROMO_END } from "@/components/partners/genomex-training";
 
-const STORAGE_KEY = "pbg-promo-genomex-wgs-jan27";
 const SHOW_AFTER_MS = 1200;
 const EVENT_END = GENOMEX_PROMO_END; // stop promoting once the event is over
 
@@ -15,17 +14,11 @@ export function PromoPopup() {
 
   useEffect(() => {
     if (Date.now() >= EVENT_END) return;
-    try {
-      if (localStorage.getItem(STORAGE_KEY) === "1") return;
-    } catch { /* storage unavailable, show anyway */ }
     const t = setTimeout(() => setOpen(true), SHOW_AFTER_MS);
     return () => clearTimeout(t);
   }, []);
 
-  const dismiss = useCallback(() => {
-    try { localStorage.setItem(STORAGE_KEY, "1"); } catch {}
-    setOpen(false);
-  }, []);
+  const dismiss = useCallback(() => setOpen(false), []);
 
   useEffect(() => {
     if (!open) return;
